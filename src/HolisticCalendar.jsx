@@ -9,6 +9,14 @@ export const PLAN_CATEGORIES=[
  {id:'errands',name:'Errands',icon:'☕',color:'#94b79e'},
  {id:'personal',name:'Personal',icon:'☾',color:'#c5ab8d'}
 ];
+export const PLAN_STATUSES=[
+ {id:'not-started',name:'Not started'},
+ {id:'in-progress',name:'In progress'},
+ {id:'done',name:'Done'},
+ {id:'couldnt-do',name:"Couldn't do"},
+ {id:'cancelled',name:'Cancelled'}
+];
+export const statusFor=id=>PLAN_STATUSES.find(s=>s.id===id)||PLAN_STATUSES[0];
 const ISO=/^\d{4}-\d{2}-\d{2}$/;
 const TODAY=()=>dayKey(new Date());
 export function dayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
@@ -20,9 +28,9 @@ export function categoryFor(id){return PLAN_CATEGORIES.find(c=>c.id===id)||PLAN_
 const fmt=(k,opts)=>parseDay(k).toLocaleDateString('en-US',opts);
 const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const idFor=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'plan-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-const EMPTY={title:'',date:TODAY(),time:'',category:'wellness',notes:''};
+const EMPTY={title:'',date:TODAY(),time:'',category:'wellness',status:'not-started',notes:''};
 const isValidDate=k=>ISO.test(k||'')&&!Number.isNaN(parseDay(k).getTime());
-export function normalizeCalendarEvent(e){if(!e||typeof e!=='object'||!isValidDate(e.date)||!String(e.title||'').trim())return null;return {id:String(e.id||idFor()),title:String(e.title).trim().slice(0,140),date:e.date,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time||'')?e.time:'',category:categoryFor(e.category).id,notes:String(e.notes||'').slice(0,600),done:!!e.done}}
+export function normalizeCalendarEvent(e){if(!e||typeof e!=='object'||!isValidDate(e.date)||!String(e.title||'').trim())return null;return {id:String(e.id||idFor()),title:String(e.title).trim().slice(0,140),date:e.date,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time||'')?e.time:'',category:categoryFor(e.category).id,notes:String(e.notes||'').slice(0,600),status:PLAN_STATUSES.some(s=>s.id===e.status)?e.status:(e.done?'done':'not-started'),done:PLAN_STATUSES.some(s=>s.id===e.status)?e.status==='done':!!e.done}}
 export function HolisticCalendar({entries=[],onChange,onOpenDay}){
  const [selected,setSelected]=useState(TODAY);
  const [mode,setMode]=useState('week');
@@ -31,7 +39,7 @@ export function HolisticCalendar({entries=[],onChange,onOpenDay}){
  const [form,setForm]=useState(null);
  const [notice,setNotice]=useState('');
  const all=useMemo(()=>(Array.isArray(entries)?entries:[]).map(normalizeCalendarEvent).filter(Boolean),[entries]);
- const visible=useMemo(()=>all.filter(e=>(category==='all'||e.category===category)&&(status==='all'||(status==='done'?e.done:!e.done))),[all,category,status]);
+ const visible=useMemo(()=>all.filter(e=>(category==='all'||e.category===category)&&(status==='all'||(status==='open'?['not-started','in-progress'].includes(e.status):e.status===status))),[all,category,status]);
  const days=mode==='week'?Array.from({length:7},(_,i)=>moveDay(weekStart(selected),i)):calendarCells(selected);
  const shown=new Map(days.map(k=>[k,visible.filter(e=>e.date===k).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.title.localeCompare(b.title))]));
  const start=days[0],end=days.at(-1);
@@ -48,7 +56,7 @@ export function HolisticCalendar({entries=[],onChange,onOpenDay}){
   const next=form.id?all.map(x=>x.id===form.id?entry:x):[...all,entry];
   write(next);setSelected(entry.date);setForm(null);setNotice('');
  };
- const toggle=e=>write(all.map(x=>x.id===e.id?{...x,done:!x.done}:x));
+ const toggle=e=>write(all.map(x=>x.id===e.id?{...x,status:x.status==='done'?'not-started':'done',done:x.status!=='done'}:x));
  const remove=e=>{write(all.filter(x=>x.id!==e.id));setForm(null)};
  const navigate=direction=>{if(mode==='week')setSelected(moveDay(selected,7*direction));else{const d=parseDay(selected);d.setDate(1);d.setMonth(d.getMonth()+direction);setSelected(dayKey(d))}};
  const extras=visible.filter(e=>e.date===selected).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
@@ -66,7 +74,7 @@ export function HolisticCalendar({entries=[],onChange,onOpenDay}){
      <button type="button" className="hc-add" onClick={()=>startNew()}>＋ New plan</button>
     </div>
    </div>
-   <div className="hc-filters"><span className="hc-filter-label">✳ SHOW ME</span><div className="hc-filter-scroll"><button type="button" className={category==='all'?'selected':''} onClick={()=>setCategory('all')}>All my plans</button>{PLAN_CATEGORIES.map(c=><button key={c.id} type="button" className={category===c.id?'selected':''} onClick={()=>setCategory(c.id)}><span style={{color:c.color}}>{c.icon}</span> {c.name}</button>)}</div><label className="hc-status">Status <select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All</option><option value="open">To do</option><option value="done">Done</option></select></label></div>
+   <div className="hc-filters"><span className="hc-filter-label">✳ SHOW ME</span><div className="hc-filter-scroll"><button type="button" className={category==='all'?'selected':''} onClick={()=>setCategory('all')}>All my plans</button>{PLAN_CATEGORIES.map(c=><button key={c.id} type="button" className={category===c.id?'selected':''} onClick={()=>setCategory(c.id)}><span style={{color:c.color}}>{c.icon}</span> {c.name}</button>)}</div><label className="hc-status">Status <select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All</option><option value="open">To do / In progress</option>{PLAN_STATUSES.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label></div>
    <div className="hc-summary"><span>{count} plan{count===1?'':'s'} in view · {completed} finished</span><span>tap a day or ＋ to add your own card</span></div>
    <div className={'hc-calendar hc-calendar--'+mode} role="grid" aria-label={mode+' calendar'}>
     {weekdays.map(w=><div key={w} className="hc-weekday" role="columnheader">{w}</div>)}
@@ -76,7 +84,7 @@ export function HolisticCalendar({entries=[],onChange,onOpenDay}){
       <button type="button" className="hc-day-date" onClick={()=>setSelected(k)} aria-label={'Select '+k}><span>{fmt(k,{day:'numeric'})}</span>{mode==='week'&&<small>{fmt(k,{month:'short'})}</small>}</button>
       <div className="hc-day-events">{dayEvents.slice(0,mode==='month'?3:7).map(e=><div key={e.id} className={'hc-event '+(e.done?'is-done':'')} style={{'--hc-event-color':categoryFor(e.category).color}}>
         <input type="checkbox" checked={e.done} onChange={()=>toggle(e)} aria-label={'Complete '+e.title}/>
-        <button type="button" className="hc-event-copy" onClick={()=>edit(e)} title={'Edit '+e.title}><span className="hc-event-icon">{categoryFor(e.category).icon}</span><span>{e.time&&<small>{e.time} </small>}{e.title}</span></button>
+        <button type="button" className="hc-event-copy" onClick={()=>edit(e)} title={'Edit '+e.title}><span className="hc-event-icon">{categoryFor(e.category).icon}</span><span>{e.time&&<small>{e.time} </small>}{e.title}<span className={'hc-status-pill hc-status-pill--'+e.status}>{statusFor(e.status).name}</span></span></button>
        </div>)}
        {dayEvents.length>(mode==='month'?3:7)&&<button type="button" className="hc-more" onClick={()=>setSelected(k)}>+{dayEvents.length-(mode==='month'?3:7)} more</button>}
       </div>
@@ -84,7 +92,7 @@ export function HolisticCalendar({entries=[],onChange,onOpenDay}){
      </div>})}
    </div>
    <div className="hc-lower"><div className="hc-day-detail"><div><span className="hc-kicker">DEAR DIARY · SELECTED DAY</span><h3>{fmt(selected,{weekday:'long',month:'long',day:'numeric'})} <span>♡</span></h3></div><button type="button" onClick={()=>startNew(selected)}>＋ add a little plan</button></div>
-    <div className="hc-detail-list">{extras.length?extras.map(e=><div className="hc-detail-item" key={e.id} style={{'--hc-event-color':categoryFor(e.category).color}}><input type="checkbox" checked={e.done} aria-label={'Complete '+e.title} onChange={()=>toggle(e)}/><button type="button" onClick={()=>edit(e)}><strong>{e.title}</strong><span>{categoryFor(e.category).icon} {categoryFor(e.category).name}{e.time?' · '+e.time:''}{e.notes?' · '+e.notes:''}</span></button></div>):<p>Nothing on the page yet. Leave it open, or add something lovely. ✿</p>}</div>
+    <div className="hc-detail-list">{extras.length?extras.map(e=><div className="hc-detail-item" key={e.id} style={{'--hc-event-color':categoryFor(e.category).color}}><input type="checkbox" checked={e.done} aria-label={'Complete '+e.title} onChange={()=>toggle(e)}/><button type="button" onClick={()=>edit(e)}><strong>{e.title}</strong><span className={'hc-status-pill hc-status-pill--'+e.status}>{statusFor(e.status).name}</span><span>{categoryFor(e.category).icon} {categoryFor(e.category).name}{e.time?' · '+e.time:''}{e.notes?' · '+e.notes:''}</span></button></div>):<p>Nothing on the page yet. Leave it open, or add something lovely. ✿</p>}</div>
    </div>
    <p className="hc-privacy">♡ Your calendar cards are saved in this browser and included in your Bloom & Balance backup. They are not automatically synced with Notion or Google Calendar.</p>
   </div>
@@ -93,6 +101,7 @@ export function HolisticCalendar({entries=[],onChange,onOpenDay}){
    <form onSubmit={submit} className="hc-form">
     <label>What are we planning?<input autoFocus maxLength={140} required placeholder="LeetCode practice, coffee with Bonnie, gym..." value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))}/></label>
     <div className="hc-form-row"><label>Day<input type="date" required value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/></label><label>Time <small>(optional)</small><input type="time" value={form.time} onChange={e=>setForm(f=>({...f,time:e.target.value}))}/></label></div>
+    <label>Status<select value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value,done:e.target.value==='done'}))}>{PLAN_STATUSES.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
     <label>Calendar / category<select value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))}>{PLAN_CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}</select></label>
     <label>Little notes <small>(optional)</small><textarea maxLength={600} rows="3" placeholder="Anything to remember..." value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))}/></label>
     {notice&&<p role="alert">{notice}</p>}
