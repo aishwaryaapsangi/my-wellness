@@ -187,3 +187,39 @@ test('American accent practice is scheduled Sunday through Thursday and optional
   assert.ok(all(d,{optional:{[d]:['accent-weekend']}}).some(x=>x.id==='accent-weekend'),d);
  }
 });
+
+test('new hair ritual starts December 20 with one morning and one evening entry each day',()=>{
+ const expected=['sun','mon','tue','wed','thu','fri','sat'];
+ for(let i=0;i<7;i++){
+  const date=offset('2026-12-20',i), hair=all(date).filter(t=>t.tag==='hair');
+  assert.equal(hair.length,2,date);
+  assert.deepEqual(hair.map(t=>t.id),[`hair-v2-${expected[i]}-am`,`hair-v2-${expected[i]}-pm`]);
+  assert.deepEqual(hair.map(t=>t.phase),['sunrise','sunset']);
+  assert.ok(hair.every(t=>t.steps.length>=3 && t.atlasLabel),date);
+ }
+});
+test('legacy hair checkmarks remain available, but outdated routines cannot recur after the transition',()=>{
+ const state={completion:{'2026-12-18':{'hair-keto':true}},optional:{'2026-12-20':['heatless','hair-tonic']}};
+ assert.ok(all('2026-12-18',state).some(t=>t.id==='hair-keto'));
+ assert.equal(dayProgress(DEFAULT_TASKS,'2026-12-18',state).completed,1);
+ assert.equal(all('2026-12-19').some(t=>t.id.startsWith('hair-v2-')),false);
+ assert.equal(all('2026-12-20',state).filter(t=>t.tag==='hair').length,2);
+ assert.equal(optionalForDate(t('heatless'),'2026-12-20'),false);
+});
+test('new wash and hot styling schedule matches the poster and Sunday includes a heatless adjustment',()=>{
+ const week=Array.from({length:7},(_,i)=>all(offset('2026-12-20',i)).filter(t=>t.tag==='hair'));
+ assert.deepEqual(week.flat().filter(t=>t.title.includes('AM straighten')).map(t=>t.schedule.days[0]),[1,3]);
+ assert.deepEqual(week.flat().filter(t=>t.phase==='sunset'&&t.steps.some(s=>/Massage CeraVe anti-dandruff shampoo/.test(s))).map(t=>t.schedule.days[0]),[0,2,4]);
+ const sun=week[0][1]; assert.match(sun.steps.join(' '),/HEATLESS OPTION/);assert.match(sun.steps.join(' '),/Gisou/);
+ assert.match(week[4][1].steps.join(' '),/LOW-WARM heat and LOW airflow/);
+ assert.match(week[4][1].steps.join(' '),/satin rod/);
+ assert.match(week[5][1].steps.join(' '),/Wrap each side away from face/);
+ assert.equal(all('2026-12-27').filter(t=>t.tag==='hair').length,2);
+});
+test('new hair rituals stay editable and their completion remains separate',()=>{
+ const date='2026-12-21';const tasks=mergedTasks({'hair-v2-mon-am':{time:'6:15 AM'}});
+ assert.equal(scheduledItems(tasks,date).find(t=>t.id==='hair-v2-mon-am').time,'6:15 AM');
+ const state={completion:{[date]:{'hair-v2-mon-am':true}}};
+ assert.equal(dayProgress(tasks,date,state).completed,1);
+ assert.equal(state.completion[date]['hair-v2-mon-pm'],undefined);
+});

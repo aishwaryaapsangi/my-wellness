@@ -24,6 +24,10 @@ const optional = ()=>({type:'optional',days:[],every:2,anchor:'2026-11-16'});
 function task(id,phase,title,tag,subtitle,schedule,steps=[],time='',note='',icon='sparkles'){
  return {id,phase,title,tag,subtitle,schedule,steps,time,note,icon};
 }
+// Keep prior hair habits available for historical checkmarks; the new schedule starts Dec 20.
+export const HAIR_RITUAL_START = '2026-12-20';
+export const HAIR_RITUAL_END_OLD = '2026-12-19';
+export function isTaskActive(t,date){return (!t.activeFrom || date>=t.activeFrom)&&(!t.activeThrough || date<=t.activeThrough)}
 export const DEFAULT_TASKS = [
  task('early-code','sunrise','5 AM quiet coding / Google prep','work','Mon · Wed · Fri: a short DSA or portfolio focus block before the day gets busy.',days(1,3,5),['Only start if you slept enough; otherwise move this block later.','Pick one small target: review a Java pattern, solve one practice problem, or improve a portfolio component.','Use a 25-minute focused timer and finish by writing the one thing learned.','Stop when the block ends—no guilt if you choose sleep.'],'5:00 AM','Optional early-start goal, not a reason to sacrifice sleep.','laptop'),
  task('early-run','sunrise','6 AM optional run / sunrise movement','move','Tue · Thu · Sat: alternate with your early coding mornings.',days(2,4,6),['Choose this run only if sleep and commute permit; on office mornings you can replace it with a short walk or move it to a remote day.','Warm up with 5 minutes of easy walking.','Choose 15–25 minutes of comfortable jogging or a walk; shorten it on heavy gym days.','Cool down, drink to thirst and enjoy your morning light.','Skip if exhausted, in pain or short on sleep.'],'6:00 AM','During isotretinoin treatment, stop for unusual muscle pain or weakness.','sunrise'),
@@ -34,7 +38,7 @@ export const DEFAULT_TASKS = [
  task('skincare-am','sunrise','Gentle glow + skin barrier + SPF','skin','Hydrating cleanser if needed, moisturizer, lip care and sunscreen.',daily(),['If needed, cleanse gently without exfoliation.','Apply fragrance-free moisturizer and lip balm.','Use broad-spectrum SPF 30+; reapply outdoors.'],'6:25 AM','Avoid retinoids, strong acids, harsh scrubs and waxing during isotretinoin.','sparkles'),
  task('gua-sha','sunrise','Gua sha / face massage (only if comfortable)','glow','A short, low-pressure option after moisturizer; skip irritated skin.',daily(),['Wash your hands and use a clean, smooth gua sha tool only if your skin feels comfortable.','Apply bland moisturizer for plenty of slip; glide outward gently for 1–2 minutes, never tug.','Avoid active acne lesions, broken skin and the delicate eyelid area.','Skip entirely when skin is flaking, stinging, red or unusually sensitive.'],'6:30 AM','Massage cannot detox your body or change facial bone structure.','flower'),
  task('morning-mind','sunrise','Journal, gratitude & five-minute calm','mind','A little planning plus one kind thought about yourself.',daily(),['Write one gratitude and one thing you look forward to.','Pick your top three priorities without crowding your day.','Do 3–5 minutes of breathing, calming music or mindful sitting.','Notice your mood without trying to force positivity.'],'6:34 AM','The goal is consistency without pressure to feel happy every day.','book-open'),
- task('get-ready','sunrise','Get ready gracefully · pressed & polished ✦','glow','Your put-together ritual: pressed outfit, freshly cared-for hair and simple finishing touches.',daily(),['Choose a comfortable, coordinated outfit that feels elegant; check for wrinkles and steam or iron it safely when needed.','Keep your hair clean and polished without overwashing: refresh or softly style it, tidy flyaways, and follow the actual wash days in your evening scalp cycle.','Add simple finishing touches if you enjoy them: a tidy bag, clean shoes, small accessories, or light makeup that agrees with your skin.','Pause for a final mirror check: relaxed shoulders, confident posture, and one kind thought about yourself.'],'6:40 AM','Elegant means cared-for and comfortable, not flawless or expensive.','sparkles'),
+ task('get-ready','sunrise','Get ready gracefully · pressed & polished ✦','glow','Your put-together ritual: pressed outfit, freshly cared-for hair and simple finishing touches.',daily(),['Choose a comfortable, coordinated outfit that feels elegant; check for wrinkles and steam or iron it safely when needed.','Keep hair neat without overwashing; follow the separate hair ritual on today’s page rather than adding extra styling or heat.','Add simple finishing touches if you enjoy them: a tidy bag, clean shoes, small accessories, or light makeup that agrees with your skin.','Pause for a final mirror check: relaxed shoulders, confident posture, and one kind thought about yourself.'],'6:40 AM','Elegant means cared-for and comfortable, not flawless or expensive.','sparkles'),
  task('hair-keto','sunset','Hair ritual · dandruff wash','hair','Monday + Friday: detailed evening ketoconazole wash, if approved for your scalp.',days(1,5),['BEFORE SHOWER · Gently detangle ends to roots; if dry, smooth a little oil on hair ends only (not an inflamed scalp).','SHOWER · Wet the scalp thoroughly with lukewarm water, then apply ketoconazole shampoo to the scalp ONLY if clinician-approved.','Massage gently with fingertips, never nails; follow your own bottle or prescription for how long to leave it on (many products say 3–5 minutes).','Rinse completely; use conditioner from mid-lengths to ends and rinse well.','AFTER SHOWER · Squeeze water with a microfiber towel; add leave-in if needed and a few drops of oil to ends only.','Avoid tight hairstyles; skip irritant treatments if your scalp is red, sore or unusually dry.'],'7:30 PM','If the scalp burns, flakes worsen, or feels excessively dry while on isotretinoin, stop the new product and ask your dermatologist.','droplets'),
  task('hair-moisture','sunset','Hair ritual · moisture wash','hair','Wednesday: gentle shampoo, conditioner and a mask on your lengths.',days(3),['BEFORE SHOWER · Detangle from ends upward; add a little oil to dry ends only if helpful.','SHOWER · Wet hair with lukewarm water. Work moisturizing shampoo over the scalp without scratching.','Rinse, then apply conditioner or a hair mask to mid-lengths and ends only.','Leave the mask on for the label-directed time (not a fixed 10 minutes for every product).','Rinse with cool to lukewarm water; squeeze gently with a microfiber towel.','AFTER SHOWER · Apply leave-in to lengths and a little end oil if needed. Air dry or use gentle heat protection.'],'7:30 PM','Skip additional washes if your scalp is excessively dry and your clinician advises fewer washes.','flower'),
  task('hair-sun','sunset','Hair ritual · gentle wash OR rest','hair','Sunday: assess your scalp and choose a gentle wash or full rest.',days(0),['OPTION 1 · If scalp or hair is genuinely oily/dirty, use gentle moisturizing shampoo on the scalp.','Condition or mask lengths as directed, rinse thoroughly and apply a little leave-in or end oil.','OPTION 2 · If hair is fresh, skip washing. Detangle gently and rest the scalp.','Evening: stretch, relax, and avoid scratching or overmassaging irritated skin.'],'8:20 PM','An optional routine: it will appear under “If you need it” until scheduled.','flower'),
@@ -68,8 +72,399 @@ export const DEFAULT_TASKS = [
  task('accent-weekend','sunset','Optional weekend accent practice · 10 minutes','mind','Friday/Saturday: do a little accent practice only if you feel like it.',optional(),['Choose one short everyday sentence.','Listen and repeat it at a natural pace a few times.','Stop after 5–10 minutes; enjoy your weekend.'],'9:48 PM','Optional Friday/Saturday only—no obligation or missed-checklist penalty.','mic'),
  task('reading','sunset','Read + meditation music','mind','Low-stimulation wind-down without pressure.',daily(),['Pick a book you look forward to.','Play calming music or meditate briefly if you like.','Avoid turning bedtime into another productivity competition.'],'9:43 PM','','book-open'),
  task('lights-out','sunset','10 PM lights-out goal · protect your sleep','rest','If you choose a 5 AM morning, 10 PM gives only seven hours in bed.',daily(),['Dim lights and put your phone aside.','Try a comfortable, consistent sleep and wake schedule.','A 10 PM target is a preference, not a failure condition.'],'10:00 PM','Most adults need 7–9 hours of sleep.','moon'),
-];
-export function due(task,date){const s=task.schedule || standard; const wd=weekday(date);
+].map(t=>t.tag==='hair'?{...t,activeThrough:HAIR_RITUAL_END_OLD}:t).concat(
+[
+  {
+    "id": "hair-v2-mon-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM straighten",
+    "tag": "hair",
+    "subtitle": "Monday · Straighten · 10–15 min · straight hair",
+    "schedule": {
+      "type": "days",
+      "days": [
+        1
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Release your loose overnight wrap or satin rod. If your curls already look good or your hair is brittle, skip the iron; otherwise ensure hair is fully dry.",
+      "Straightening is optional: at most two nonconsecutive sessions per week, with no daily heat touch-ups.",
+      "Gently detangle from ends up with a wide-tooth comb.",
+      "Apply Olaplex No. 7 to dry lengths as directed (2–3 drops).",
+      "Divide into 4 sections; use the lowest effective iron setting.",
+      "Glide through small sections once where possible; avoid fried ends.",
+      "Let hair cool; unplug the iron. Wear hair down."
+    ],
+    "time": "6:32 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Straighten",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-mon-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM protect",
+    "tag": "hair",
+    "subtitle": "Monday · Protect · 3 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        1
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Remove clips or accessories; gently detangle.",
+      "Wrap hair loosely in satin or secure a loose low ponytail.",
+      "No water, extra oil, blow-dryer or iron."
+    ],
+    "time": "9:20 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist.",
+    "icon": "flower",
+    "atlasLabel": "PM Protect",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-tue-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM maintain",
+    "tag": "hair",
+    "subtitle": "Tuesday · Maintain · 3 min · maintain + wash",
+    "schedule": {
+      "type": "days",
+      "days": [
+        2
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Release hair; gently comb from ends upward.",
+      "Finger-smooth the lengths. Use a loose clip if frizzy.",
+      "Wear straight hair down. No iron or blow-dryer."
+    ],
+    "time": "6:38 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Maintain",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-tue-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM wash + full smoothing dry",
+    "tag": "hair",
+    "subtitle": "Tuesday · Wash + full smoothing dry · 25–35 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        2
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Check your scalp first. If you washed recently and your scalp is comfortable, skip the wash and dryer; protect the style or use loose dry heatless curls. Otherwise follow the wash steps below.",
+      "Detangle gently; wet hair thoroughly with lukewarm water.",
+      "Massage CeraVe anti-dandruff shampoo onto scalp; follow bottle directions and rinse well.",
+      "Apply CeraVe anti-dandruff conditioner to hair and scalp; rinse.",
+      "Blot with microfiber towel; allow hair to partially air-dry.",
+      "Spray Kérastase Nutritive Lotion Thermique on damp lengths section by section, following its label.",
+      "Attach concentrator nozzle. Set LOW-WARM heat and MEDIUM airflow.",
+      "Dry scalp/roots first, lifting with fingers; keep dryer moving ~6 in away.",
+      "Divide into 4; aim nozzle down lengths from roots toward ends.",
+      "Dry completely; cool air finish if desired. No tugging or repeated blasts.",
+      "Loose satin wrap for bed. No flat iron tonight."
+    ],
+    "time": "8:00 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist. Kérastase Nutritive Lotion Thermique is optional; use Olaplex No. 7 as heat protection according to its label instead if needed, rather than piling on oils.",
+    "icon": "droplets",
+    "atlasLabel": "PM Wash + dry",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-wed-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM straighten",
+    "tag": "hair",
+    "subtitle": "Wednesday · Straighten · 10–15 min · straight hair",
+    "schedule": {
+      "type": "days",
+      "days": [
+        3
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Release your loose overnight wrap or satin rod. If your curls already look good or your hair is brittle, skip the iron; otherwise ensure hair is fully dry.",
+      "Straightening is optional: at most two nonconsecutive sessions per week, with no daily heat touch-ups.",
+      "Gently detangle; apply Olaplex No. 7 as dry-hair heat protection.",
+      "Divide hair into 4; test lowest effective temperature on a small section.",
+      "Glide once per section where possible; minimize passes and avoid brittle ends.",
+      "Allow hair to cool. Unplug the iron; wear straight hair."
+    ],
+    "time": "6:32 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Straighten",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-wed-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM protect",
+    "tag": "hair",
+    "subtitle": "Wednesday · Protect · 3 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        3
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Remove accessories. Gently detangle ends-up.",
+      "Use a loose satin wrap or low ponytail with soft scrunchie.",
+      "No heat touch-ups tonight."
+    ],
+    "time": "9:20 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist.",
+    "icon": "flower",
+    "atlasLabel": "PM Protect",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-thu-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM maintain",
+    "tag": "hair",
+    "subtitle": "Thursday · Maintain · 3 min · wash + curls",
+    "schedule": {
+      "type": "days",
+      "days": [
+        4
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Release your overnight wrap; gently comb ends-up.",
+      "Finger-smooth and wear straight hair down.",
+      "No iron; choose a loose hairstyle if your texture returns."
+    ],
+    "time": "6:38 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Maintain",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-thu-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM wash + curl-prep dry",
+    "tag": "hair",
+    "subtitle": "Thursday · Wash + curl-prep dry · 25–35 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        4
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Check your scalp first. If you washed recently and your scalp is comfortable, skip the wash and dryer; protect the style or use loose dry heatless curls. Otherwise follow the wash steps below.",
+      "Detangle gently; wet thoroughly with lukewarm water.",
+      "Massage CeraVe anti-dandruff shampoo onto scalp; follow bottle directions and rinse.",
+      "Apply CeraVe anti-dandruff conditioner to hair and scalp; rinse.",
+      "Blot gently with microfiber towel; allow partial air-drying.",
+      "Apply Kérastase Nutritive Lotion Thermique to damp lengths; add a pea-sized amount of curl cream if needed.",
+      "Set dryer to LOW-WARM heat and LOW airflow; keep moving ~6 in away.",
+      "Dry scalp and roots fully; let lengths become nearly dry. Never wrap soaking-wet hair.",
+      "Middle part; place satin rod and wrap both sides away from face.",
+      "Secure ends loosely with soft scrunchies; sleep with rod."
+    ],
+    "time": "8:00 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist. Kérastase Nutritive Lotion Thermique is optional; use Olaplex No. 7 as heat protection according to its label instead if needed, rather than piling on oils.",
+    "icon": "droplets",
+    "atlasLabel": "PM Wash + curls",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-fri-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM release curls",
+    "tag": "hair",
+    "subtitle": "Friday · Release curls · 5 min · heatless curls",
+    "schedule": {
+      "type": "days",
+      "days": [
+        5
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Remove scrunchies and satin rod without pulling.",
+      "Finger-separate curls; arrange face-framing strands.",
+      "Apply a tiny amount of Olaplex No. 7 to ends only if dry.",
+      "Wear soft curls down. No hot tools."
+    ],
+    "time": "6:38 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Release curls",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-fri-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM reset curls",
+    "tag": "hair",
+    "subtitle": "Friday · Reset curls · 5 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        5
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Check scalp comfort; if itchy, flaky or oily, prioritize washing sooner over preserving your style.",
+      "Remove accessories; finger-detangle dry hair.",
+      "Part in middle; place satin rod over head.",
+      "Wrap each side away from face; secure loosely.",
+      "No extra curl cream, water, blow-drying or straightening."
+    ],
+    "time": "9:20 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist.",
+    "icon": "flower",
+    "atlasLabel": "PM Heatless curls",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-sat-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM soft waves",
+    "tag": "hair",
+    "subtitle": "Saturday · Soft waves · 3 min · cute hairstyle",
+    "schedule": {
+      "type": "days",
+      "days": [
+        6
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Remove satin rod and finger-separate waves.",
+      "Gather upper section and secure with a loose claw clip or ribbon.",
+      "Leave lower waves untouched. No heated styling."
+    ],
+    "time": "9:00 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Soft waves",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-sat-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM maintain",
+    "tag": "hair",
+    "subtitle": "Saturday · Maintain · 3 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        6
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Remove clip/ribbon; check scalp for flakes, irritation or oiliness. Wash sooner if needed rather than waiting for Sunday.",
+      "Gently detangle from tips upwards.",
+      "Loosely braid; secure with soft scrunchie."
+    ],
+    "time": "9:20 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist.",
+    "icon": "flower",
+    "atlasLabel": "PM Loose braid",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-sun-am",
+    "phase": "sunrise",
+    "title": "Hair ritual · AM rest + prepare",
+    "tag": "hair",
+    "subtitle": "Sunday · Rest + prepare · 3 min · deep condition",
+    "schedule": {
+      "type": "days",
+      "days": [
+        0
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "Undo braid; gently detangle from ends up.",
+      "Choose a loose hairstyle. No heat in the morning.",
+      "Set out CeraVe pair, mask, towel, heat protectant and dryer."
+    ],
+    "time": "9:00 AM",
+    "note": "Scalp first, not perfection. Keep styles loose. On scheduled straight-hair days use the lowest effective heat on fully dry hair, with heat protection; skip the iron if the hair is brittle or the curls already look good.",
+    "icon": "flower",
+    "atlasLabel": "AM Prepare",
+    "activeFrom": "2026-12-20"
+  },
+  {
+    "id": "hair-v2-sun-pm",
+    "phase": "sunset",
+    "title": "Hair ritual · PM mask + smoothing dry or heatless curls",
+    "tag": "hair",
+    "subtitle": "Sunday · Mask + smoothing dry OR heatless curls · wash 35–45 min / dry curls 5 min",
+    "schedule": {
+      "type": "days",
+      "days": [
+        0
+      ],
+      "every": 2,
+      "anchor": "2026-12-20"
+    },
+    "steps": [
+      "SCALP CHECK · If recently washed and the scalp feels comfortable, skip the wash, mask and dryer; use the dry heatless curl steps below. If itchy, flaky or oily, follow the wash routine instead.",
+      "HEATLESS OPTION · Finger-detangle dry hair gently, apply a tiny amount of Olaplex No. 7 to dry ends only if needed, and middle-part.",
+      "Place a soft satin rod over the head; wrap each side loosely away from the face, secure ends with satin scrunchies, and sleep comfortably. No extra water, curling cream or hot tools for the dry option.",
+      "WASH OPTION · If due for a wash, follow these steps instead:",
+      "Check your scalp; detangle gently and wet with lukewarm water.",
+      "Massage CeraVe anti-dandruff shampoo onto scalp; follow bottle directions and rinse.",
+      "Squeeze excess water; apply Gisou mask to mid-lengths and tips.",
+      "Leave the Gisou mask on for the time directed on your jar; rinse thoroughly.",
+      "Apply CeraVe anti-dandruff conditioner to hair and scalp; rinse.",
+      "Blot with microfiber towel; partially air-dry.",
+      "Spray Kérastase Nutritive Lotion Thermique section by section over damp lengths.",
+      "Use concentrator nozzle: LOW-WARM heat, MEDIUM airflow.",
+      "Dry roots first; keep dryer moving ~6 in away.",
+      "Divide hair into 4; point airflow down the lengths. Dry fully.",
+      "Finish with cool air if desired. No iron until Monday morning.",
+      "Loosely protect hair in satin for sleep."
+    ],
+    "time": "8:00 PM",
+    "note": "Follow product labels and clinician advice. No scalp oils or scrubs; adjust wash days if your scalp needs it. Persistent itching, flakes, irritation or shedding: check with your dermatologist. Kérastase Nutritive Lotion Thermique is optional; use Olaplex No. 7 as heat protection according to its label instead if needed, rather than piling on oils.",
+    "icon": "droplets",
+    "atlasLabel": "PM Mask / curls",
+    "activeFrom": "2026-12-20"
+  }
+]
+);
+export function due(task,date){if(!isTaskActive(task,date))return false;const s=task.schedule || standard; const wd=weekday(date);
  switch(s.type){case 'daily':return true;case 'days':return (s.days||[]).includes(wd);case 'interval':{const anchor=fromKey(s.anchor || date);const current=fromKey(date);const delta=Math.round((current-anchor)/(24*60*60*1000));return delta>=0 && delta % Math.max(1,Number(s.every)||1)===0;}case 'optional':return false;default:return false;}
 }
 // Weekend mornings are deliberately slower. User-edited time overrides take priority.
@@ -85,7 +480,7 @@ export function timeForDate(t,date){
   return original?.time===t.time?WEEKEND_MORNING_TIMES[t.id]:t.time;
 }
 export const optionalOn = t=>t.schedule?.type==='optional';
-export const optionalForDate = (t,date)=>optionalOn(t)&&(!t.id.startsWith('accent-weekend')||[5,6].includes(weekday(date)));
+export const optionalForDate = (t,date)=>isTaskActive(t,date)&&optionalOn(t)&&(!t.id.startsWith('accent-weekend')||[5,6].includes(weekday(date)));
 export const scheduleLabel = s=>s.type==='daily'?'Every day':s.type==='optional'?'When needed':s.type==='interval'?`Every ${s.every || 1} days`:(s.days||[]).map(x=>DAYS[x]).join(' · ') || 'Choose days';
 export const WATER_ROTATION = [
  {name:'Ginger + warm water', desc:'A cozy drink, not a cleanse.', recipe:'Steep 2–3 slices ginger in warm water; enjoy with breakfast.'},
@@ -127,7 +522,7 @@ export const SOCIAL_CHALLENGES = [
   {title:'Saturday · explore & feel alive', detail:'Choose a new café, bookstore, museum, park, class or social plan—or rest.', tip:'Experiences are not rewards you need to earn.'},
 ];
 export const MIND_WEEK_LABELS = ['Reflect & reset','Self-image','Social confidence','Stress release','Voice & boundaries','Play & creativity','Explore & connect'];
-export const HAIR_WEEK_LABELS = ['Gentle wash or rest','Dandruff wash','Rest & replenish','Moisture wash','Scalp treatment','Dandruff wash','Recovery & ends'];
+export const HAIR_WEEK_LABELS = ['Mask + smooth or curls','Straighten + protect','Maintain + wash & dry','Straighten + protect','Maintain + wash & curls','Release + reset curls','Soft waves + loose braid'];
 export function socialPlansForDate(events,date){return (Array.isArray(events)?events:[]).filter(e=>e && e.date===date && e.title?.trim()).sort((a,b)=>(a.time||'').localeCompare(b.time||''));}
 export function eventDisplayTime(value){if(!value)return '';const m=String(value).match(/^(\d{1,2}):(\d{2})$/);if(!m)return String(value);const h=Number(m[1]);return `${h%12||12}:${m[2]} ${h>=12?'PM':'AM'}`;}
 export function timeValue(value){if(!value)return 9999;const m=String(value).match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);if(!m)return 9999;let h=Number(m[1]);if(m[3])h=(h%12)+(m[3].toUpperCase()==='PM'?12:0);return h*60+Number(m[2]);}
@@ -142,7 +537,7 @@ export const SKINCARE_ROTATION=[
 ];
 export function scheduledItems(tasks,date,state={}){
   const optionalIds=state.optional?.[date]||[];
-  const items=tasks.filter(t=>due(t,date)||optionalIds.includes(t.id)).map(t=>{const a={...t,time:timeForDate(t,date)};if(a.id==='lights-out' && [5,6].includes(weekday(date))){
+  const items=tasks.filter(t=>isTaskActive(t,date)&&(due(t,date)||optionalIds.includes(t.id))).map(t=>{const a={...t,time:timeForDate(t,date)};if(a.id==='lights-out' && [5,6].includes(weekday(date))){
       const original=DEFAULT_TASKS.find(x=>x.id==='lights-out');
       return {...a,title:t.title===original.title?'Flexible weekend bedtime · get enough rest':a.title,
         subtitle:t.subtitle===original.subtitle?'Friday and Saturday: no strict 10 PM target; choose a reasonable bedtime and protect enough sleep.':a.subtitle,
