@@ -49,3 +49,11 @@
  .nav-links button{text-align:left;font-size:12px;padding:11px 16px}
  .mobile-menu{display:grid;place-items:center}
 }
+
+/* Homepage-level daily / micro tab switch */
+.home-switch-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 17px;padding:8px 12px;background:#faf5eb;border:1px solid #e6dfd2;border-radius:12px}
+.home-switch{display:flex;align-items:center;gap:5px;padding:4px;background:#eceee5;border-radius:11px;border:1px solid #dbdfd4}
+.home-switch button{border:0;background:transparent;color:#728074;border-radius:8px;font-size:12px;font-weight:850;padding:10px 16px;transition:background .16s}
+.home-switch button.active{background:#fffdf7;box-shadow:0 2px 5px #6b7b6926;color:#56715d}
+.home-switch-wrap>span{color:#a48f8e;font:italic 13px 'Fraunces',serif}
+@media(max-width:650px){.home-switch-wrap{padding:7px;gap:6px}.home-switch{width:100%;justify-content:space-between}.home-switch button{flex:1;padding:10px 7px;font-size:11px}.home-switch-wrap>span{display:none}}
