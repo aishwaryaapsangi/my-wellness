@@ -164,3 +164,49 @@ test('Money Garden deep dive loads a private snapshot and opens dated expenses a
  await expect(page.locator('.mdd-stats')).toContainText('Estimated paid off');
  expect(errors,'Uncaught browser exceptions').toEqual([]);
 });
+
+
+test('hair poster opens the same illustrated daily AM and PM rituals from either checklist entry',async({page})=>{
+ await page.clock.setFixedTime(new Date(2026,11,20,12,0,0));
+ await page.goto('/my-wellness/',{waitUntil:'domcontentloaded'});
+ await page.locator('.task-copy').filter({hasText:'Hair ritual · AM rest + prepare'}).click();
+ let dialog=page.getByRole('dialog',{name:'Sunday hair ritual'});
+ await expect(dialog).toBeVisible();
+ await expect(dialog.getByText('AM · GET READY',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('PM · RESET',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('Option A · dry heatless curls',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('Option B · wash + mask + smooth',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('CeraVe anti-dandruff shampoo',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('Gisou hair mask',{exact:true})).toBeVisible();
+ await expect.poll(()=>dialog.locator('img').evaluateAll(imgs=>imgs.length>6&&imgs.every(img=>img.complete&&img.naturalWidth>0))).toBe(true);
+ const dayContent=await dialog.locator('.hair-day-columns').innerText();
+ await dialog.getByRole('button',{name:'Close hair ritual'}).click();
+ await page.locator('.task-copy').filter({hasText:'Hair ritual · PM mask + smoothing dry or heatless curls'}).click();
+ dialog=page.getByRole('dialog',{name:'Sunday hair ritual'});
+ await expect(dialog).toBeVisible();
+ expect(await dialog.locator('.hair-day-columns').innerText()).toBe(dayContent);
+ await dialog.getByRole('button',{name:'Customize PM ritual'}).click();
+ await expect(page.getByRole('dialog').getByText('Edit this ritual')).toBeVisible();
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(dialog).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(dialog).toHaveCount(0);
+});
+
+test('hair poster adapts to phone width and the selected weekday',async({page})=>{
+ await page.clock.setFixedTime(new Date(2026,11,22,12,0,0));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/my-wellness/',{waitUntil:'domcontentloaded'});
+ await page.locator('.task-copy').filter({hasText:'Hair ritual · PM wash + full smoothing dry'}).click();
+ const dialog=page.getByRole('dialog',{name:'Tuesday hair ritual'});
+ await expect(dialog).toBeVisible();
+ await expect(dialog.getByText('AM · GET READY',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('PM · RESET',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('Kérastase Lotion Thermique',{exact:true})).toBeVisible();
+ const sizes=await dialog.evaluate(el=>({
+  width:el.clientWidth,scroll:el.scrollWidth,
+  colCount:getComputedStyle(el.querySelector('.hair-day-columns')).gridTemplateColumns.split(' ').length
+ }));
+ expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);
+ expect(sizes.colCount).toBe(1);
+});

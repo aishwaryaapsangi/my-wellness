@@ -1,0 +1,123 @@
+@font-face{
+ font-family:'Hair Ritual Playfair';src:url('./assets/hair-playfair.woff') format('woff');font-style:normal;font-weight:400;font-display:swap;
+}
+@font-face{
+ font-family:'Hair Ritual Playfair';src:url('./assets/hair-playfair-italic.woff') format('woff');font-style:italic;font-weight:400;font-display:swap;
+}
+.hair-ritual-overlay{
+ position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;
+ background:rgba(45,25,27,.49);overflow:hidden;overscroll-behavior:contain;
+}
+.hair-day-paper{
+ width:min(1020px,100%);max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;
+ background:#faefed;color:#3d302b;border:1px solid #d7b8b1;border-radius:15px;box-shadow:0 22px 80px #351c214d;
+ padding:clamp(18px,3vw,34px);position:relative;box-sizing:border-box;
+ font-family:'DM Sans',Arial,sans-serif;text-align:left;scrollbar-color:#d6b2ab #faefed;
+}
+.hair-day-paper *{box-sizing:border-box}
+.hair-day-paper .hair-day-close{
+ position:absolute;right:14px;top:13px;z-index:1;width:34px;height:34px;display:grid;place-items:center;
+ border:1px solid #d8b6ad;border-radius:50%;background:#f8e3df;color:#694941;font:24px/1 Arial;cursor:pointer;
+}
+.hair-day-paper .hair-day-close:focus-visible,.hair-day-paper .hair-day-btn:focus-visible{outline:2px solid #91655f;outline-offset:3px}
+.hair-day-cover{
+ border-left:5px solid #ce9b91;padding:6px 0 0 18px;display:grid;grid-template-columns:1fr minmax(94px,155px);
+ align-items:center;gap:10px;min-width:0;margin:0 20px 0 0;
+}
+.hair-day-heading{min-width:0}
+.hair-day-paper .hair-day-eyebrow{
+ font:700 11px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.12em;color:#94675f;margin:0 0 6px;
+}
+.hair-day-paper .hair-day-cover h2{
+ font:400 clamp(37px,5vw,62px)/1.12 'Hair Ritual Playfair',Georgia,serif;
+ letter-spacing:-.035em;color:#392522;margin:0 0 10px;overflow-wrap:anywhere;
+}
+.hair-day-paper .hair-day-subtitle{
+ font:italic 400 clamp(14px,2vw,19px)/1.45 'Hair Ritual Playfair',Georgia,serif;color:#845d54;margin:0 0 13px;
+}
+.hair-day-paper .hair-day-theme{
+ display:inline-block;max-width:100%;border-radius:5px;background:#efd4d2;color:#754741;
+ font:700 11px/1.45 'DM Sans',Arial,sans-serif;padding:6px 10px;text-transform:uppercase;letter-spacing:.055em;
+}
+.hair-day-girl{width:100%;height:142px;object-fit:contain;object-position:center bottom;}
+.hair-day-paper .hair-day-mantra{
+ font:italic 400 15px/1.55 'Hair Ritual Playfair',Georgia,serif;color:#845d54;background:#f3dfd9;
+ border-radius:8px;margin:18px 0;padding:10px 13px;
+}
+.hair-day-columns{
+ border-top:2px solid #bd9085;padding-top:15px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.22fr);gap:16px;align-items:start;
+}
+.hair-phase{
+ background:#f8e2df;border-radius:9px;padding:16px 15px;min-width:0;
+}
+.hair-phase--pm{background:#f6e9e4;}
+.hair-phase--wash{background:#eef1e8;}
+.hair-day-paper .hair-phase-kicker{
+ margin:0 0 8px;font:700 12px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.105em;color:#86615a;
+}
+.hair-phase--pm .hair-phase-kicker{color:#52664b}
+.hair-day-paper .hair-phase h3{
+ font:400 clamp(22px,2.5vw,29px)/1.25 'Hair Ritual Playfair',Georgia,serif;color:#392522;letter-spacing:-.025em;
+ margin:0 0 5px;overflow-wrap:break-word;
+}
+.hair-day-paper .hair-phase-time{
+ color:#745b51;font:700 11.5px/1.5 'DM Sans',Arial,sans-serif;margin:0 0 14px;
+}
+.hair-art-strip{
+ display:flex;flex-wrap:wrap;gap:8px 7px;justify-content:center;align-items:flex-end;
+ padding:3px 0 13px;margin:5px 0 13px;border-bottom:1px solid #c6a89d65;min-width:0;
+}
+.hair-art-item{flex:0 1 76px;min-width:58px;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.hair-art-item img{display:block;width:73px;height:72px;object-fit:contain;object-position:center bottom}
+.hair-art-item figcaption{
+ margin:0;color:#70554b;text-align:center;line-height:1.24;font-size:10.5px;font-weight:600;overflow-wrap:break-word;
+}
+.hair-day-paper .hair-poster-steps{
+ list-style:decimal;margin:0;padding:0 0 0 21px;display:flex;flex-direction:column;gap:8px;
+}
+.hair-day-paper .hair-poster-steps li{
+ font:400 14px/1.56 'DM Sans',Arial,sans-serif;color:#3d302b;padding-left:3px;overflow-wrap:break-word;
+}
+.hair-day-paper .hair-poster-steps li::marker{color:#906961;font-weight:700;font-size:12px}
+.hair-day-paper .hair-scalp-choice{
+ border-left:3px solid #9fba8e;background:#e4e9da;border-radius:0 6px 6px 0;
+ padding:10px 11px;font:500 13px/1.5 'DM Sans',Arial,sans-serif;color:#46543e;margin:0 0 12px;
+}
+.hair-branch{padding:12px 11px 13px;border-radius:8px;margin-top:12px;background:#f9eee9;}
+.hair-branch--wash{background:#f9faf5}
+.hair-day-paper .hair-branch h4{
+ margin:0;color:#78504b;font:700 14px/1.45 'DM Sans',Arial,sans-serif;
+}
+.hair-branch--wash h4{color:#52664b}
+.hair-day-paper .hair-phase-empty{font-size:14px;color:#70554b;}
+.hair-day-footer{
+ border-top:2px solid #bd9085;margin-top:19px;padding-top:13px;display:grid;grid-template-columns:1fr 1.22fr;gap:18px;
+}
+.hair-day-paper .hair-day-footer h4{margin:0 0 6px;font:400 21px/1.3 'Hair Ritual Playfair',Georgia,serif;color:#392522;}
+.hair-day-paper .hair-day-footer p{margin:0;font:400 12px/1.6 'DM Sans',Arial,sans-serif;color:#59453d;}
+.hair-day-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hair-day-paper .hair-day-btn{
+ cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 15px;
+ border-radius:7px;border:1px solid #cba99e;background:#fdf7f2;color:#78504b;
+ font:700 13px/1.35 'DM Sans',Arial,sans-serif;
+}
+.hair-day-paper .hair-day-btn--primary{background:#855c54;border-color:#855c54;color:#fff8f5}
+.hair-day-paper .hair-day-btn:hover{filter:brightness(.97)}
+@media(max-width:680px){
+ .hair-ritual-overlay{padding:8px}
+ .hair-day-paper{max-height:calc(100dvh - 16px);padding:18px 15px;border-radius:13px}
+ .hair-day-cover{padding-left:11px;margin-right:19px;grid-template-columns:minmax(0,1fr) 75px;gap:4px;}
+ .hair-day-girl{height:104px}
+ .hair-day-paper .hair-day-cover h2{font-size:36px}
+ .hair-day-paper .hair-day-eyebrow{font-size:10px;letter-spacing:.075em}
+ .hair-day-paper .hair-day-subtitle{font-size:13px;line-height:1.4}
+ .hair-day-paper .hair-day-theme{font-size:10px}
+ .hair-day-paper .hair-day-close{right:8px;top:8px;width:30px;height:30px}
+ .hair-day-columns,.hair-day-footer{grid-template-columns:minmax(0,1fr);gap:13px}
+ .hair-phase{padding:14px}
+ .hair-art-item{flex-basis:71px}
+ .hair-art-item img{width:67px;height:65px}
+ .hair-day-actions{justify-content:stretch}
+ .hair-day-paper .hair-day-btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.hair-day-paper *{scroll-behavior:auto!important;transition:none!important}}
