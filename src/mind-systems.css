@@ -1,0 +1,104 @@
+/* Mind & Systems — a quiet 2027 chapter in Bloom's editorial paper language */
+.ms-page{color:#60464e;font-family:'DM Sans',sans-serif;max-width:1320px;margin:0 auto 80px;padding:18px 8px 40px}
+.ms-page *{box-sizing:border-box}
+.ms-overline,.ms-eyebrow{font-size:10px;letter-spacing:.15em;font-weight:850;color:#b27a8d}
+.ms-overline{padding:15px 5px;border-top:1px solid #dcbfc1;margin-bottom:15px}
+.ms-hero{border-radius:26px;background:#f6e8e4;display:grid;grid-template-columns:1.5fr .7fr;gap:25px;align-items:center;padding:clamp(24px,5vw,52px);position:relative;overflow:hidden}
+.ms-hero h1{font:750 clamp(37px,5vw,68px)/1.06 'Fraunces',Georgia,serif;letter-spacing:-.055em;margin:14px 0;color:#70515a}
+.ms-hero h1 em{color:#b37f91}
+.ms-hero p{font-size:14px;line-height:1.8;max-width:590px;color:#856f75}
+.ms-hero-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}
+.ms-page button{cursor:pointer}
+.ms-hero-links button,.ms-primary{background:#a86e84;color:#fff;border:0;border-radius:10px;padding:12px 17px;font-size:12px;font-weight:850}
+.ms-hero-links button:nth-child(2){background:#fffaf5;color:#9e6680;border:1px solid #e7c6d1}
+.ms-doodle{justify-self:center;width:210px;height:242px;background:#fff9ed;box-shadow:8px 8px 0 #e8cad4,0 8px 24px #9c647a20;transform:rotate(6deg);border:1px solid #e4d2cd;padding:21px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ms-paper-top{font-size:9px;color:#bc94a0;letter-spacing:.1em;border-bottom:1px solid #efd9df;padding-bottom:13px;width:100%}
+.ms-doodle>span{color:#db9ea8;font-size:52px}
+.ms-doodle strong{font:700 24px/1.13 'Fraunces',serif}
+.ms-doodle small{font-size:9px;color:#a18488;margin-top:auto}
+.ms-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.ms-metrics>div{border:1px solid #eadad7;background:#fffbf5;border-radius:14px;display:flex;flex-direction:column;padding:18px;gap:6px}
+.ms-metrics strong{font:750 30px 'Fraunces',serif;color:#986a80}
+.ms-metrics span{color:#a18a8e;font-size:11px;font-weight:750}
+.ms-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e6ced1;margin:24px 0}
+.ms-tabs button{padding:14px 17px;border:0;background:transparent;color:#9f8990;font-size:13px;font-weight:850;border-radius:12px 12px 0 0}
+.ms-tabs button.active{background:#f7e7eb;color:#92566d;box-shadow:inset 0 -3px #b68091}
+.ms-panel,.ms-focus{border:1px solid #ebd8da;border-radius:18px;background:#fffaf4;padding:25px}
+.ms-panel h2,.ms-section-title h2{font:750 clamp(24px,3vw,39px) 'Fraunces',Georgia,serif;letter-spacing:-.04em;margin:4px 0 9px}
+.ms-panel h2 em,.ms-section-title h2 em{color:#c28b9a}
+.ms-panel>p,.ms-section-title p,.ms-modal-section p{color:#97838a;line-height:1.6;font-size:12px}
+.ms-inbox{display:grid;grid-template-columns:.82fr 1.2fr;gap:20px;align-items:start}
+.ms-page textarea,.ms-page input:not([type=checkbox]),.ms-page select{border:1px solid #e4cccf;background:white;border-radius:10px;padding:11px 12px;font:inherit;font-size:12px;min-width:0;color:#5f4a51;width:100%}
+.ms-page textarea{resize:vertical;line-height:1.7;margin-top:7px}
+.ms-page input:focus-visible,.ms-page textarea:focus-visible,.ms-page select:focus-visible,.ms-page button:focus-visible{outline:2px solid #b68198;outline-offset:2px}
+.ms-label{display:block;font-weight:800;color:#7f646d;margin-top:17px;font-size:12px}
+.ms-form-actions{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.ms-form-actions label{font-size:11px;color:#846d76;font-weight:750;flex:1;min-width:170px}
+.ms-form-actions select{margin-top:7px}
+.ms-between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ms-between h3{font:700 18px 'Fraunces',serif;margin:0}
+.ms-between span{font-size:11px;color:#ac9299}
+.ms-thought-list{display:flex;flex-direction:column;gap:12px}
+.ms-thought{border:1px solid #ead8da;background:#fffdf8;border-radius:13px;padding:17px;box-shadow:3px 3px 0 #f7eceb}
+.ms-thought-meta,.ms-thought-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ms-thought-meta span{font-size:10px;color:#96677a;background:#f6e8ed;border-radius:99px;padding:5px 9px;font-weight:800}
+.ms-thought-meta small{font-size:10px;color:#a9969d}
+.ms-thought textarea{background:transparent;border-color:transparent!important;padding:6px 2px;margin-top:8px;font-size:13px}
+.ms-thought-actions button{border:0;color:#a46a80;font-size:11px;font-weight:850;background:#f8eced;border-radius:8px;padding:8px 10px}
+.ms-thought-actions .ms-delete-link{color:#ab9196;background:transparent}
+.ms-section-title{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:19px 0}
+.ms-filters{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:12px;background:#fbf0ed;border:1px solid #ebdbd9;padding:15px;border-radius:13px;margin-bottom:19px}
+.ms-filters label,.ms-edit-grid label,.ms-modal-section label{font-size:11px;color:#8c7079;font-weight:800;display:flex;flex-direction:column;gap:6px}
+.ms-task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ms-task-card{background:#fffdf8;border:1px solid #e7d5d4;border-radius:16px;padding:19px;display:flex;flex-direction:column;min-width:0;box-shadow:3px 4px 0 #f7e9e7}
+.ms-task-top,.ms-task-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11px}
+.ms-area{background:#f6e9ef;color:#976c7e;border-radius:99px;padding:5px 9px;font-size:10px;font-weight:850}
+.ms-priority{font-size:10px;font-weight:850;color:#a28b91}.ms-priority-high{color:#b76b73}.ms-priority-medium{color:#ab8e54}
+.ms-task-card h3{font:700 18px/1.3 'Fraunces',serif;margin:18px 0 16px;min-height:46px;overflow-wrap:anywhere}
+.ms-task-meta{color:#ab9399}
+.ms-status{display:inline-flex;border-radius:99px;padding:5px 9px;background:#f2e9e7;color:#8a7677;font-size:10px;font-weight:800}
+.ms-status-done{background:#e5efe4;color:#587f5c}.ms-status-in-progress{background:#fff2d6;color:#957036}
+.ms-status-couldnt-do{background:#f7e6ec;color:#a26375}.ms-status-cancelled{background:#eee8ef;color:#79707d}
+.ms-progress{width:100%;height:7px;background:#f2e7e5;border-radius:99px;overflow:hidden;margin:17px 0 6px}
+.ms-progress>div{height:100%;background:#b38d9b;border-radius:99px}
+.ms-step-caption{font-size:10px;color:#a58c94}
+.ms-card-tiny{font-size:12px;color:#866f76;background:#fbf4ef;padding:10px;border-radius:9px;line-height:1.5;flex:1;margin:14px 0}
+.ms-open{background:transparent;border:1px solid #e4cad2;color:#97657b;font-size:11px;font-weight:850;padding:11px;border-radius:9px;display:flex;justify-content:space-between;gap:5px}
+.ms-open:hover{background:#f9e9ed}
+.ms-empty{padding:25px;border:1px dashed #dabec6;border-radius:12px;grid-column:1/-1;text-align:center;color:#a1848c}
+.ms-review{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}
+.ms-prompts{display:flex;gap:7px;margin:23px 0}
+.ms-prompts button{border:1px solid #ebd9db;background:#fff;border-radius:50%;width:35px;height:35px;color:#ad8997}
+.ms-prompts button.active{background:#a86e84;color:white}
+.ms-big-prompt{display:block;color:#6c4f5d;font:650 20px/1.4 'Fraunces',serif}
+.ms-review-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
+.ms-review-footer span{font-size:10px;color:#a48e90}
+.ms-focus{background:#f9edef}
+.ms-focus h3{font:700 25px 'Fraunces',serif}
+.ms-focus ol{padding-left:20px}.ms-focus li{padding:8px 0;color:#825e6e}
+.ms-focus li span{display:block;font-size:12px;line-height:1.5;color:#987d89}
+.ms-focus h4{font:700 16px 'Fraunces',serif}
+.ms-focus>button{width:100%;text-align:left;border:0;border-bottom:1px solid #e6cdd5;background:transparent;padding:10px;color:#866476;font-size:12px}
+.ms-modal-overlay{position:fixed;inset:0;z-index:2000;background:#3f2935a6;padding:20px;display:flex;justify-content:center;align-items:center}
+.ms-modal{width:min(760px,100%);max-height:calc(100vh - 40px);overflow-y:auto;background:#fffaf4;border:1px solid #edcdd5;border-radius:19px;padding:25px;box-shadow:0 18px 65px #2e1f3040}
+.ms-modal-head{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.ms-modal-head h2{font:700 26px 'Fraunces',serif;margin:7px 0 19px}
+.ms-modal-head>button{border:0;background:#f4e5e7;color:#8c6577;border-radius:50%;width:32px;height:32px;font-size:22px}
+.ms-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ms-span{grid-column:1/-1}
+.ms-modal-section{margin:22px 0;border-top:1px solid #eedfe0;padding-top:18px}
+.ms-modal-section h3{font:700 21px 'Fraunces',serif;margin:0 0 8px}
+.ms-step{display:flex;align-items:center;gap:8px;margin:7px 0}
+.ms-step input[type=checkbox]{accent-color:#a57688;width:16px;height:16px}
+.ms-step input:not([type=checkbox]){flex:1}
+.ms-step button{border:0;background:#f5e9e9;color:#a37d86;border-radius:8px;width:32px;height:32px;font-size:19px}
+.ms-step-add{display:flex;gap:9px;margin-top:12px}
+.ms-step-add input{flex:1}
+.ms-step-add button{background:#f2e4e9;color:#97677d;border:0;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800}
+.ms-modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #ecd8de;padding-top:17px;flex-wrap:wrap}
+.ms-modal-footer span{font-size:10px;color:#a68d96}
+.ms-danger{border:0;background:transparent;color:#a76372;text-decoration:underline;font-size:11px}
+.ms-footnote{font-size:10px;color:#9a808b;margin:28px 4px;line-height:1.5}
+@media(max-width:1000px){.ms-task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:730px){.ms-page{padding:12px 0 30px}.ms-hero{grid-template-columns:1fr;padding:25px}.ms-doodle{display:none}.ms-metrics{grid-template-columns:repeat(2,1fr)}.ms-inbox,.ms-review{grid-template-columns:1fr}.ms-task-grid{grid-template-columns:1fr}.ms-section-title{align-items:start}.ms-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-modal{padding:18px}.ms-hero h1{font-size:40px}}
+@media(max-width:450px){.ms-section-title{flex-direction:column}.ms-filters{grid-template-columns:1fr}.ms-edit-grid{grid-template-columns:1fr}.ms-span{grid-column:auto}.ms-modal-section .ms-span{grid-column:1/-1}.ms-step-add{flex-direction:column}.ms-tabs button{padding:12px 10px;font-size:11px}}
