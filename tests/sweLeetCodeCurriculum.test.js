@@ -40,3 +40,5 @@ test('LeetCode review is always at least five days, including legacy saves',()=>
  assert.equal(isLeetCodeDue(legacy,'2026-11-20'),false);
  assert.equal(isLeetCodeDue(legacy,'2026-11-24'),true);
 });
+
+test('recalibrated fresh pick respects scheduled problems rather than backfilling unrelated topics',()=>{const set={id:217,title:'Contains Duplicate',difficulty:'Easy',language:'Java'};assert.equal(selectNewLeetCode('2026-12-22',[set,...bank],{}).id,217);assert.equal(selectNewLeetCode('2026-12-25',[set,...bank],{}),null);assert.equal(selectNewLeetCode('2026-12-22',[set,...bank],{217:{history:[{}]}}),null);});

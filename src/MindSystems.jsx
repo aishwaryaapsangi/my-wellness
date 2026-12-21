@@ -22,13 +22,15 @@ export default function MindSystems({value,onChange}){
  const [reflectionPrompt,setReflectionPrompt]=useState(0);
  const [search,setSearch]=useState('');
  const [batch,setBatch]=useState(1);
+ const [tripOnly,setTripOnly]=useState(false);
+ const tripTasks=data.tasks.filter(t=>t.trip==='nyc-christmas-2026');
  const PAGE_SIZE=7;
  const update=patch=>onChange({...data,...patch});
  const patchTask=(taskId,change)=>update({tasks:data.tasks.map(t=>t.id===taskId?{...t,...change}:t)});
  const addTask=()=>{const task=newTask();update({tasks:[task,...data.tasks]});setOpen(task.id);setNewStep('');setTab('tasks')};
  const addThought=e=>{e.preventDefault();if(!draft.trim())return;update({thoughts:[{id:id(),text:draft.trim(),area:draftArea,date:new Date().toISOString().slice(0,10)},...data.thoughts]});setDraft('')};
- const filtered=data.tasks.filter(t=>(area==='All'||area===t.area)&&(status==='All'||status===t.status)&&(priority==='All'||priority===t.priority)&&(!search||[t.title,t.notes,t.area].join(' ').toLowerCase().includes(search.toLowerCase()))).sort((a,b)=>({High:0,Medium:1,Low:2}[a.priority]-{High:0,Medium:1,Low:2}[b.priority])||({ 'In progress':0,'Not started':1,'Done':2,"Couldn't do":3,'Cancelled':4}[a.status]-{'In progress':0,'Not started':1,'Done':2,"Couldn't do":3,'Cancelled':4}[b.status]));
- const displayed=filtered.slice(0,batch*PAGE_SIZE);
+ const filtered=data.tasks.filter(t=>(!tripOnly||t.trip==='nyc-christmas-2026')&&(area==='All'||area===t.area)&&(status==='All'||status===t.status)&&(priority==='All'||priority===t.priority)&&(!search||[t.title,t.notes,t.area].join(' ').toLowerCase().includes(search.toLowerCase()))).sort((a,b)=>(Number(!!b.trip)-Number(!!a.trip))||(a.trip&&b.trip?(a.due||'').localeCompare(b.due||''):0)||({High:0,Medium:1,Low:2}[a.priority]-{High:0,Medium:1,Low:2}[b.priority])||({ 'In progress':0,'Not started':1,'Done':2,"Couldn't do":3,'Cancelled':4}[a.status]-{'In progress':0,'Not started':1,'Done':2,"Couldn't do":3,'Cancelled':4}[b.status]));
+ const displayed=tripOnly?filtered:filtered.slice(0,batch*PAGE_SIZE);
  const resetFilters=()=>setBatch(1);
  const countDone=data.tasks.filter(t=>t.status==='Done').length;
  const completedSteps=data.tasks.reduce((acc,t)=>acc+t.steps.filter(s=>s.done).length,0);
@@ -50,6 +52,7 @@ export default function MindSystems({value,onChange}){
   </div>}
   {tab==='tasks'&&<div className="ms-workspace">
    <div className="ms-section-title"><div><span className="ms-eyebrow">2027 GOALS, BUILT FROM SMALL BEHAVIORS</span><h2>the micro-systems board <em>✿</em></h2><p>Each card has a priority, status, small steps, and a routine you can actually repeat.</p></div><button className="ms-primary" onClick={addTask}>＋ New plan</button></div>
+   <div className="ms-panel"><div className="ms-between"><div><span className="ms-eyebrow">DECEMBER 20–23 · BEFORE NEW YORK</span><h3>Christmas departure countdown</h3><p>{tripTasks.filter(t=>t.status==='Done').length}/{tripTasks.length} plans finished · prep today, small steps after work, final check Wednesday.</p></div><button className="ms-primary" onClick={()=>{setTripOnly(v=>!v);setArea('All');setStatus('All');setPriority('All');setSearch('');resetFilters()}}>{tripOnly?'Show all plans':'Show Christmas checklist'}</button></div></div>
    <div className="ms-filters"><label>Search <input aria-label="Search plans" placeholder="Find a plan..." value={search} onChange={e=>{setSearch(e.target.value);resetFilters()}}/></label><label>Life area <select value={area} onChange={e=>{setArea(e.target.value);resetFilters()}}><option>All</option>{AREAS.map(a=><option key={a}>{a}</option>)}</select></label><label>Status <select value={status} onChange={e=>{setStatus(e.target.value);resetFilters()}}><option>All</option>{STATUSES.map(s=><option key={s}>{s}</option>)}</select></label><label>Priority <select value={priority} onChange={e=>{setPriority(e.target.value);resetFilters()}}><option>All</option>{PRIORITIES.map(p=><option key={p}>{p}</option>)}</select></label></div>
    <div className="ms-list-count"><span>{filtered.length} plans found · showing {displayed.length}</span><span>✿ Open a row to edit its system</span></div>
    <div className="ms-compact-list" aria-label="Micro systems plan list">

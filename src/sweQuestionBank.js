@@ -1,6 +1,8 @@
 // Curated Java DSA + LeetCode SQL 50-style practice, NOT verified Google interview questions.
 // IDs and titles are from public LeetCode catalog; difficulties are indicative and editable.
 const QUESTIONS=[
+ [54,"Spiral Matrix","F1","matrix boundary traversal","Medium","2D Arrays / Matrix|Arrays"],
+ [128,"Longest Consecutive Sequence","F2","HashSet sequence starts","Medium","HashMap / HashSet|Arrays"],
  [26,"Remove Duplicates from Sorted Array","F1","in-place write pointer","Easy","Arrays|Two Pointers"],
  [80,"Remove Duplicates from Sorted Array II","F1","bounded duplicates","Medium","Arrays|Two Pointers"],
  [169,"Majority Element","F2","frequency / Boyer-Moore","Easy","Arrays|HashMap / HashSet"],

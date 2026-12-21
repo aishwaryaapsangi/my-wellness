@@ -2,6 +2,7 @@ import {addStudyDays,reviewDue} from './sweStudyLogic.js';
 import {novemberTasks,decemberTasks,acceleratedWeekProblemIds} from './sweAcceleratedNovember.js';
 import {microLessonForDate} from './sweMicroConcepts.js';
 import {engineeringLessonsForDate} from './sweEngineeringMicro.js';
+import {recalibratedTasks,recalibratedWeek} from './sweRecalibration.js';
 
 // An editable plan, not an official Google interview syllabus or hiring forecast.
 // Week 1 begins Monday November 16, 2026. Some weeks are intentionally retrieval-heavy.
@@ -14,7 +15,9 @@ export const OFFICIAL_SWE_II={
  closesAtLeast:'2026-11-27',
  notes:'Official listing observed November 16, 2026; “open until at least Nov 27” is not a guaranteed close date. Recheck live posting and eligibility.'
 };
+export const OFFICIAL_SWE_III={title:'Software Engineer III, Full Stack',url:'https://www.google.com/about/careers/applications/jobs/results/89856584154260166-software-engineer-iii-full-stack',notes:'NYC example: 2 years relevant programming, JavaScript/TypeScript and full-stack experience; verify the individual posting. Aim for SWE II as primary, SWE III as a stretch, stronger after two years of qualifying experience. Reviewed Dec 20, 2026.'};
 export const APPLICATION_RULES=[
+ 'Primary: SWE II / Early Career if qualified. Stretch: SWE III full-stack where the actual requirements and your evidence align; employer title does not map directly to Google seniority.',
  'Look at the live Google Careers listings every Friday starting NOW; SWE II roles can open outside a fixed new-grad season.',
  'Check minimum qualifications, NYC location, role level, degree/grad-year restrictions, work authorization and team fit.',
  'Current Google Careers limit: at most 3 applications in a rolling 30-day window; 90 days before re-applying to the SAME job.',
@@ -24,8 +27,8 @@ export const APPLICATION_RULES=[
 ];
 export const MONTH_FOCUS=[
  {key:'2026-11',title:'November · Arrays and ArrayList micro foundations',stage:'One concept per day',dsa:'Nov 16–22: one concrete arrays / ArrayList lesson each day (slots, types, 2D, access, add/set, remove, Arrays utilities). After that, rotate individual API and DSA micro-concepts; no structure is marked mastered from one lecture',java:'Fast Java baseline, Big-O, OOP and collections; test concepts with independent problems',eng:'SQL SELECT/JOIN/GROUP BY/window functions + OOP, HTTP, Spring Boot, testing and Git',project:'Define an original project, draw wireframes, create repo and README, implement data model + first API stub',career:'Verify live Google SWE II openings, build truthful resume story and identify skill gaps',proof:'Grade each one-concept lesson RED/YELLOW/GREEN and save one honest Java example. Recall one due concept on a later day.'},
- {key:'2026-12',title:'December · one new concept + one recall',stage:'Atomic spaced practice + build',dsa:'Study one new DSA/API micro-concept per day, recall only the oldest due earlier concept (RED 3d, YELLOW 7d, GREEN 14–30+d), and apply it to Java problems',java:'Java syntax re-solves from memory: OOP, collections, recursion, heaps/trees/graphs and invariants',eng:'Rotating SQL JOIN, aggregates, windows, OOP, Spring, HTTP, testing, networking and system design',project:'Build first CRUD API and frontend prototype, connect them and test critical failures',career:'Review active NYC roles each week; GitHub/LinkedIn proof and authentic networking',proof:'Date-specific micro-concept recall records, independent LeetCode attempts, SQL queries and tangible project changes'},
- {key:'2027-01',title:'January · transfer patterns + backend depth',stage:'Unseen medium + engineering',dsa:'Interleave arrays, hashing, recursion, trees, heaps, graphs and DP; spend more time on unseen Medium variants',java:'Generics, interfaces, collections, complexity proofs and independently clean implementations',eng:'Spring Boot, SQL transactions/indexes, Angular, APIs and testing',project:'Hardening CRUD, PostgreSQL migrations, validation and deployed beta API',career:'STAR stories and informational conversations',proof:'Unseen Medium walkthroughs, tested API changes and database schema'},
+ {key:'2026-12',title:'December · recalibrate arrays, hashing and Java',stage:'Portfolio + manageable practice',dsa:'Earlier December: one new DSA/API micro-concept per day. From Dec 20: reinforce ArrayList, introduce HashSet/HashMap, trace an array Medium, record actual recall; Christmas is flexible.',java:'Java syntax re-solves from memory: OOP, collections, recursion, heaps/trees/graphs and invariants',eng:'Rotating SQL JOIN, aggregates, windows, OOP, Spring, HTTP, testing, networking and system design',project:'Finish Java learning notes, build a tested DI/IoC/SOLID portfolio slice; begin REST API work after Christmas',career:'Review active NYC roles each week; GitHub/LinkedIn proof and authentic networking',proof:'Date-specific micro-concept recall records, independent LeetCode attempts, SQL queries and tangible project changes'},
+ {key:'2027-01',title:'January · arrays, hashing and pattern transfer',stage:'Easy → guided Medium → independent Medium',dsa:'Week 1 arrays/hash Mediums; week 2 two pointers and strings; week 3 sliding windows and prefix sums; week 4 binary search, linked lists and stacks. Repeat weak skills before advancing.',java:'Generics, interfaces, collections, complexity proofs and independently clean implementations',eng:'Spring Boot, SQL transactions/indexes, Angular, APIs and testing',project:'Hardening CRUD, PostgreSQL migrations, validation and deployed beta API',career:'STAR stories and informational conversations',proof:'Unseen Medium walkthroughs, tested API changes and database schema'},
  {key:'2027-02',title:'February · ship an MVP',stage:'Build',dsa:'Trees/BST, graph BFS/DFS, backtracking',java:'Graph traversal syntax, recursion state and stack frames',eng:'Angular/TypeScript, RxJS, API auth/security',project:'Working Angular + Spring Boot app with CRUD and tests',career:'Check live role fit every week; refine introduction',proof:'Working MVP and unseen Medium attempts without copying'},
  {key:'2027-03',title:'March · engineering depth',stage:'Engineering + mocks',dsa:'Greedy, weighted graphs, DP intro, mixed reviews',java:'Unit tests, Java debugging and safe collections',eng:'CI/CD, indexes, concurrency basics, caching, networking',project:'Deploy, add integration tests, errors and observability',career:'Start selective fit-based applications and recruiter prep',proof:'Deployed app and one timed mock per week'},
  {key:'2027-04',title:'April · evidence and interviews',stage:'Mocks + portfolio',dsa:'DP variations, mixed unseen Mediums, re-solves',java:'Code from memory, Big-O and verbal explanations',eng:'SQL EXPLAIN, accessibility, scalable API design',project:'Performance improvement, accessibility and architecture write-up',career:'Resume V2, STAR stories, networking follow-ups, live role applications',proof:'At least 2–3 realistic mocks and complete portfolio draft'},
@@ -87,7 +90,8 @@ export const WEEKLY_SPRINTS=raw.map((r,i)=>({
  dsa:r[0],engineering:r[1],engineeringPage:r[2],engineeringExercise:r[3],
  project:r[4],career:r[5],problemIds:r[6],
  java:i<10?'Java fluency and collections':i<23?'Java collections, recursion and design': 'Java implementation, APIs and review',
- revisionWeek:(i+1)%4===0,biweekly:(i+1)%2===0
+ revisionWeek:(i+1)%4===0,biweekly:(i+1)%2===0,
+ ...(recalibratedWeek(addStudyDays(PLAN_START,i*7))||{})
 }));
 export function weekIndexFor(date){const difference=Math.floor((Date.parse(date+'T12:00:00Z')-Date.parse(PLAN_START+'T12:00:00Z'))/86400000);return Math.max(0,Math.floor(difference/7))}
 export function sprintForDate(date){
@@ -132,6 +136,7 @@ function withFreshProblem(tasks,date,options){
  return filtered;
 }
 export function getDailyTasks(date,options={}){
+ const recalibrated=recalibratedTasks(date,options.light);if(recalibrated)return recalibrated;
  // Sunday is deliberately a reset day, regardless of phase or sprint.
  // Keep a small technical touchpoint without assigning unseen LeetCode or a long review queue.
  if(new Date(date+'T12:00:00Z').getUTCDay()===0){

@@ -1,3 +1,4 @@
+import {recalibratedDay} from './sweRecalibration.js';
 // Learning-first curriculum, NOT a claim that these questions will appear at Google.
 // Advanced bank sourced from the user's Nov 2026 "Top Google Questions" screenshot/list.
 // These remain LOCKED as new assignments until their prerequisite topic is introduced.
@@ -60,19 +61,23 @@ const FOUNDATION=[
  ['2026-11-26','2026-12-03','Strings / HashMap',[217,1,242,125,1768,14,49,3,1365,347]],
  ['2026-12-04','2026-12-10','Two pointers / windows',[167,11,643,209,424,567,438,15]],
  ['2026-12-11','2026-12-17','Linked lists / stacks',[206,21,141,20,155,739,150]],
- ['2026-12-18','2026-12-24','Binary search / sorting',[704,35,33,153,34,56,435]],
- ['2026-12-25','2027-01-07','Trees / BFS / heaps',[104,102,98,235,215,347,200,994]],
- ['2027-01-08','2027-01-21','Graphs / backtracking',[207,684,78,46,79,39]],
- ['2027-01-22','2027-02-04','Greedy / DP',[55,198,70,322,300,1143]],
- ['2027-02-05','2099-12-31','Mixed interview',[72,743,51,875,76,42]]
+ ['2026-12-18','2026-12-19','Binary search / sorting',[704,35]],
+ ['2026-12-20','2027-01-10','ArrayList / arrays and hashing',[1389,118,217,1,54,242,49,238,128]],
+ ['2027-01-11','2027-01-17','Strings / two pointers',[125,11,15]],
+ ['2027-01-18','2027-01-24','Windows / prefix sums',[121,3,560]],
+ ['2027-01-25','2027-01-31','Search / linked lists / stacks',[704,206,20]],
+ ['2027-02-01','2027-02-14','Trees / BFS / heaps',[104,102,98,235,215,347]],
+ ['2027-02-15','2027-02-28','Graphs / backtracking',[200,994,207,684,78,46,79,39]],
+ ['2027-03-01','2027-03-28','Greedy / DP',[55,198,70,322,300,1143]],
+ ['2027-03-29','2099-12-31','Mixed interview',[72,743,51,875,76,42]]
 ];
 export const LEETCODE_PHASES=FOUNDATION.map(([starts,ends,title,ids])=>({starts,ends,title,ids}));
-const EARLY_UNLOCK=new Map(FOUNDATION.flatMap(([starts,,title,ids])=>ids.map((id,index)=>[id,{date:starts,phase:title,order:index}])));
+const EARLY_UNLOCK=new Map(FOUNDATION.slice().reverse().flatMap(([starts,,title,ids])=>ids.map((id,index)=>[id,{date:starts,phase:title,order:index}])));
 // Individual topics must actually be introduced before a mixed-family problem appears.
 const PREREQUISITE_UNLOCK={
- 104:'2026-12-28',102:'2026-12-28',98:'2026-12-28',235:'2026-12-28',
- 215:'2027-01-11',347:'2027-01-11',
- 200:'2027-01-18',994:'2027-01-18',207:'2027-01-18',684:'2027-01-18',79:'2027-01-18'
+ 104:'2027-02-01',102:'2027-02-01',98:'2027-02-01',235:'2027-02-01',
+ 215:'2027-02-08',347:'2027-02-08',
+ 200:'2027-02-15',994:'2027-02-15',207:'2027-02-15',684:'2027-02-15',79:'2027-02-15'
 };
 export function isNewProblemEligible(problem,date,records={}){
  if(!problem||problem.language==='SQL'||problem.prior)return false;
@@ -86,6 +91,8 @@ export function isNewProblemEligible(problem,date,records={}){
  return date>='2027-03-08';
 }
 export function selectNewLeetCode(date,problems=[],records={},excludeIds=[]){
+ const reset=recalibratedDay(date);
+ if(reset){const task=reset.tasks.find(t=>t.category==='leetcode'&&!t.optional);const p=problems.find(p=>Number(p.id)===task?.problemId);return p&&!p.prior&&!records[p.id]?.history?.length&&!excludeIds.map(Number).includes(Number(p.id))?p:null;}
  const current=FOUNDATION.find(([start,end])=>date>=start&&date<=end)||FOUNDATION.at(-1);
  const excluded=new Set(excludeIds.map(Number));
  const eligible=problems.filter(p=>!excluded.has(Number(p.id))&&isNewProblemEligible(p,date,records));

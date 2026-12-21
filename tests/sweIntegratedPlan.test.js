@@ -113,3 +113,5 @@ test('Google role information remains a dated snapshot rather than a promised ap
  assert.ok(MONTH_FOCUS.some(x=>x.key==='2027-05'));
  assert.ok(MONTH_FOCUS.some(x=>x.key==='2027-09'));
 });
+
+test('Dec 20 recalibration protects Christmas and brings DSA back gradually',()=>{const monday=getDailyTasks('2026-12-21',{newProblem:{id:200,title:'Number of Islands'}});assert.ok(monday.some(t=>t.category==='project'));assert.ok(monday.some(t=>t.problemId===1389));assert.ok(monday.some(t=>/HashSet/.test(t.label)));assert.ok(!monday.some(t=>t.problemId===200));assert.ok(getDailyTasks('2026-12-22').some(t=>t.problemId===217));assert.ok(getDailyTasks('2026-12-23').some(t=>t.problemId===1));assert.ok(getDailyTasks('2026-12-25').every(t=>t.optional));assert.ok(getDailyTasks('2026-12-29').some(t=>t.problemId===54));assert.ok(getDailyTasks('2027-01-02').some(t=>t.problemId===49));assert.match(sprintForDate('2026-12-21').dsa,/HashSet/);assert.ok(getDailyTasks('2026-12-21',{light:true}).reduce((n,t)=>n+t.minutes,0)<=25);});
