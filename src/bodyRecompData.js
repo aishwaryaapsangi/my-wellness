@@ -1,215 +1,315 @@
-// Adapted from the 2026-11-24 Body Recomp 8-Week System workbook.
-// User entries remain in browser storage; only the shared plan is source-controlled.
-export const RECOMP_START='2026-11-25';
-export const RECOMP_END='2027-01-19';
-export const RECOMP_BASELINE='2026-11-24';
-export const RECOMP_REVIEWS=['2026-11-24','2026-12-01','2026-12-08','2026-12-15','2026-12-22','2026-12-29','2027-01-05','2027-01-12','2027-01-19'];
+// Bloom strength reset, December 2026. Old logs remain archived in browser state.
+export const RECOMP_START='2026-12-21';
+export const RECOMP_WEEKS=12;
+export const RECOMP_LENGTH=RECOMP_WEEKS*7;
+const DAY_MS=86400000;
+const utcDay=key=>Date.parse(key+'T12:00:00Z');
+const dateAt=i=>new Date(utcDay(RECOMP_START)+DAY_MS*i).toISOString().slice(0,10);
+export const RECOMP_END=dateAt(RECOMP_LENGTH-1);
+export const RECOMP_BASELINE=RECOMP_START;
+export const RECOMP_REVIEWS=[RECOMP_START,...Array.from({length:RECOMP_WEEKS},(_,i)=>dateAt(i*7+6))];
 export const WEEK_FOCUS=[
-  "Technique and accurate baseline; no forced increases",
-  "Repeat exercises; try +1 good rep where appropriate",
-  "Continue improving reps; do not chase fatigue",
-  "Recovery and four-week review on December 22",
-  "Increase load only when every set meets top-rep criteria",
-  "Consolidate load, sleep, meals and consistency",
-  "Improve range and reps; optional tiny increments",
-  "Compare week 1 with week 8 without forcing a transformation"
+  "Calibrate; holiday travel is flexible",
+  "Build a reliable gym and meal routine",
+  "Improve controlled repetitions",
+  "Review strength and recovery",
+  "Small increments only when ready",
+  "Repeat and recover",
+  "Build confidence and technique",
+  "Review the last four weeks",
+  "Keep the routine sustainable",
+  "Refine exercise setup",
+  "Repeat comfortable working loads",
+  "Reflect on strength, energy and habits"
 ];
+export const WEEKLY_SPLIT=['Recovery walk','Lower A','Recovery walk','Upper A + Core','Recovery walk','Lower B','Upper B + Core'];
 export const RECOMP_EXERCISES=[
   {
-    "id": "machine-or-barbell-hip-thrust",
+    "id": "bloom26-split-squat",
     "session": "Lower A",
-    "name": "Dumbbell hip thrust (bench)",
-    "sets": 3,
-    "low": 8,
-    "high": 12,
-    "cue": "Place ONE padded dumbbell securely across the hip crease with a stable bench behind shoulders. Chin tucked, ribs down, pause 2 sec at the top; no barbell required."
-  },
-  {
-    "id": "romanian-deadlift",
-    "session": "Lower A",
-    "name": "Romanian deadlift",
-    "sets": 3,
-    "low": 8,
-    "high": 10,
-    "cue": "Hinge hips back with soft knees, controlled lowering, stable spine."
-  },
-  {
-    "id": "leg-press",
-    "session": "Lower A",
-    "name": "Leg press",
+    "name": "Supported Bulgarian split squat",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Controlled range, planted feet; avoid bouncing."
+    "startingWeight": 0,
+    "unit": "lb added",
+    "cue": "Bodyweight first; stable support, reps per leg. Add weight only once balance and technique are comfortable.",
+    "manualLoad": true
   },
   {
-    "id": "seated-hip-abduction",
+    "id": "bloom26-rdl",
     "session": "Lower A",
-    "name": "Seated hip abduction",
+    "name": "Dumbbell Romanian deadlift",
     "sets": 2,
-    "low": 12,
+    "low": 8,
+    "high": 12,
+    "startingWeight": 10,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 10 lb each, or lighter. Hinge at hips, no large machine required."
+  },
+  {
+    "id": "bloom26-leg-press",
+    "session": "Lower A",
+    "name": "Leg press (machine)",
+    "sets": 3,
+    "low": 8,
+    "high": 12,
+    "startingWeight": 60,
+    "unit": "lb machine setting",
+    "cue": "Your reported max ~80 lb; trial 60 lb. Record the same machine/sled and stop before your lower back rounds."
+  },
+  {
+    "id": "bloom26-leg-curl",
+    "session": "Lower A",
+    "name": "Seated or lying leg curl",
+    "sets": 2,
+    "low": 10,
     "high": 15,
-    "cue": "Open with control; pause and return slowly."
+    "startingWeight": 15,
+    "unit": "lb machine setting",
+    "cue": "Trial 15–20 lb, based on your reported ~20 lb. Use the same curl machine each time."
   },
   {
-    "id": "lat-pulldown",
-    "session": "Upper A + Core",
-    "name": "Lat pulldown",
-    "sets": 3,
-    "low": 8,
-    "high": 12,
-    "cue": "Pull elbows toward ribs without swinging."
+    "id": "bloom26-hip-abduction",
+    "session": "Lower A",
+    "name": "Hip abduction (machine)",
+    "sets": 2,
+    "low": 10,
+    "high": 15,
+    "startingWeight": 90,
+    "unit": "lb stack setting",
+    "cue": "Reported 100–110 lb capability; trial 90 lb. Keep your torso steady."
   },
   {
-    "id": "chest-press",
+    "id": "bloom26-calf-raise",
+    "session": "Lower A",
+    "name": "Calf raise (machine)",
+    "sets": 2,
+    "low": 10,
+    "high": 15,
+    "startingWeight": null,
+    "unit": "lb machine setting",
+    "cue": "Calibrate at the gym: choose the lightest useful setting, controlled movement and no bouncing."
+  },
+  {
+    "id": "bloom26-dumbbell-bench",
     "session": "Upper A + Core",
-    "name": "Chest press",
+    "name": "Dumbbell bench press",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Set shoulders comfortably; keep wrists straight."
+    "startingWeight": 7,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 7 lb each, stable bench; keep wrists neutral."
   },
   {
-    "id": "seated-row",
+    "id": "bloom26-supported-row",
     "session": "Upper A + Core",
-    "name": "Seated row",
+    "name": "Chest-supported dumbbell row",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Stable trunk; row handles toward rib cage."
+    "startingWeight": 10,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 10 lb each. Pull with control and no jerking."
   },
   {
-    "id": "dumbbell-shoulder-press",
+    "id": "bloom26-shoulder",
     "session": "Upper A + Core",
     "name": "Dumbbell shoulder press",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Use controlled dumbbell presses with your reported 10 lb per hand baseline; avoid arching and shorten range if shoulders hurt.",
-    "startingWeight": 10
+    "startingWeight": 7,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 7 lb per hand, ribs steady."
   },
   {
-    "id": "weighted-straight-leg-captain-s-chair-raise",
+    "id": "bloom26-bicep-curl",
     "session": "Upper A + Core",
-    "name": "Weighted straight-leg captain's-chair raise",
-    "sets": 3,
-    "low": 10,
-    "high": 15,
-    "cue": "Use your +5 lb ankle load only if securely attached. Legs stay straight, raise with pelvic control, lower slowly without swinging. 3 quality sets, not endless reps.",
-    "startingWeight": 5
-  },
-  {
-    "id": "glute-bridge",
-    "session": "Lower B",
-    "name": "Dumbbell glute bridge (floor)",
-    "sets": 3,
-    "low": 8,
-    "high": 12,
-    "cue": "Set one padded dumbbell across hips; drive through heels, hold top for 2 seconds and lower slowly. No barbell needed."
-  },
-  {
-    "id": "supported-split-squat",
-    "session": "Lower B",
-    "name": "Supported split squat",
+    "name": "Dumbbell biceps curl",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Use support as needed; count reps for each side."
+    "startingWeight": 10,
+    "unit": "lb per dumbbell",
+    "cue": "Reported working baseline 10 lb per hand. No swinging.",
+    "reported": true
   },
   {
-    "id": "seated-or-lying-hamstring-curl",
-    "session": "Lower B",
-    "name": "Seated or lying hamstring curl",
+    "id": "bloom26-chair",
+    "session": "Upper A + Core",
+    "name": "Captain’s chair leg / knee raise",
     "sets": 3,
-    "low": 10,
-    "high": 15,
-    "cue": "Smooth reps; do not jerk the machine."
-  },
-  {
-    "id": "goblet-squat",
-    "session": "Lower B",
-    "name": "Goblet squat",
-    "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Choose comfortable depth; track knee alignment."
+    "startingWeight": 3,
+    "unit": "lb securely attached",
+    "cue": "Reported +3 lb × 8 × 3. Use securely attached ankle resistance only; otherwise bodyweight. No swinging.",
+    "reported": true,
+    "manualLoad": true
   },
   {
-    "id": "calf-raise",
-    "session": "Lower B",
-    "name": "Calf raise",
+    "id": "bloom26-twist",
+    "session": "Upper A + Core",
+    "name": "Weighted Russian twist",
     "sets": 2,
     "low": 12,
-    "high": 15,
-    "cue": "Pause at top and lower fully under control."
+    "high": 20,
+    "startingWeight": 10,
+    "unit": "lb total",
+    "cue": "Reported 20 lb × 30 × 3; use shorter, controlled sets and trial 10 lb or bodyweight. Count total touches; skip if uncomfortable.",
+    "manualLoad": true
   },
   {
-    "id": "seated-cable-row",
-    "session": "Upper B + Core",
-    "name": "Seated cable row",
+    "id": "bloom26-thrust",
+    "session": "Lower B",
+    "name": "Dumbbell hip thrust",
     "sets": 3,
     "low": 8,
     "high": 12,
-    "cue": "Pull without swinging or rocking back."
+    "startingWeight": 10,
+    "unit": "lb single dumbbell total",
+    "cue": "Trial 10 lb across hips or bodyweight floor bridge until comfortable; stable bench."
   },
   {
-    "id": "incline-chest-press",
-    "session": "Upper B + Core",
-    "name": "Incline chest press",
+    "id": "bloom26-sumo",
+    "session": "Lower B",
+    "name": "Sumo squat (dumbbell)",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Stay within comfortable shoulder range."
+    "startingWeight": 10,
+    "unit": "lb single dumbbell total",
+    "cue": "Trial 10 lb on a stable floor. Use only purpose-built secure platforms, not loose stacked plates."
   },
   {
-    "id": "lateral-raise",
-    "session": "Upper B + Core",
-    "name": "Lateral raise",
-    "sets": 2,
-    "low": 10,
-    "high": 15,
-    "cue": "Use 10 lb per hand as your reported baseline only if you can raise without swinging or shrugging; lower to 5–8 lb if form breaks.",
-    "startingWeight": 10
-  },
-  {
-    "id": "biceps-curl",
-    "session": "Upper B + Core",
-    "name": "Biceps curl",
+    "id": "bloom26-leg-press",
+    "session": "Lower B",
+    "name": "Leg press (machine)",
     "sets": 2,
     "low": 8,
     "high": 12,
-    "cue": "Use your reported 10 lb dumbbell in each hand, elbows steady and wrists neutral. Avoid swinging; gradual rep progression.",
-    "startingWeight": 10
+    "startingWeight": 60,
+    "unit": "lb machine setting",
+    "cue": "Your reported max ~80 lb; trial 60 lb. Record the same machine/sled and stop before your lower back rounds."
   },
   {
-    "id": "triceps-pushdown",
-    "session": "Upper B + Core",
-    "name": "Straight-bar cable triceps pushdown",
+    "id": "bloom26-leg-curl",
+    "session": "Lower B",
+    "name": "Seated or lying leg curl",
     "sets": 2,
     "low": 10,
     "high": 15,
-    "cue": "Use the straight bar as shown in your reference. Elbows stay by ribs; extend arms and control the cable return. Stack resistance is not equal to dumbbell weight."
+    "startingWeight": 15,
+    "unit": "lb machine setting",
+    "cue": "Trial 15–20 lb, based on your reported ~20 lb. Use the same curl machine each time."
   },
   {
-    "id": "pallof-press",
+    "id": "bloom26-hip-abduction",
+    "session": "Lower B",
+    "name": "Hip abduction (machine)",
+    "sets": 2,
+    "low": 10,
+    "high": 15,
+    "startingWeight": 90,
+    "unit": "lb stack setting",
+    "cue": "Reported 100–110 lb capability; trial 90 lb. Keep your torso steady."
+  },
+  {
+    "id": "bloom26-calf-raise",
+    "session": "Lower B",
+    "name": "Calf raise (machine)",
+    "sets": 2,
+    "low": 10,
+    "high": 15,
+    "startingWeight": null,
+    "unit": "lb machine setting",
+    "cue": "Calibrate at the gym: choose the lightest useful setting, controlled movement and no bouncing."
+  },
+  {
+    "id": "bloom26-dumbbell-bench",
     "session": "Upper B + Core",
-    "name": "Pallof press",
+    "name": "Dumbbell bench press",
+    "sets": 2,
+    "low": 8,
+    "high": 12,
+    "startingWeight": 7,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 7 lb each, stable bench; keep wrists neutral."
+  },
+  {
+    "id": "bloom26-supported-row",
+    "session": "Upper B + Core",
+    "name": "Chest-supported dumbbell row",
+    "sets": 2,
+    "low": 8,
+    "high": 12,
+    "startingWeight": 10,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 10 lb each. Pull with control and no jerking."
+  },
+  {
+    "id": "bloom26-lateral",
+    "session": "Upper B + Core",
+    "name": "Dumbbell lateral raise",
+    "sets": 2,
+    "low": 10,
+    "high": 15,
+    "startingWeight": 5,
+    "unit": "lb per dumbbell",
+    "cue": "Trial 5 lb; 7 only when controlled, without shrugging."
+  },
+  {
+    "id": "bloom26-triceps",
+    "session": "Upper B + Core",
+    "name": "Two-hand dumbbell triceps extension",
     "sets": 2,
     "low": 10,
     "high": 12,
-    "cue": "Resist rotation; count reps per side."
+    "startingWeight": 7,
+    "unit": "lb single dumbbell total",
+    "cue": "Trial 7 lb held with both hands, choose lighter if needed."
+  },
+  {
+    "id": "bloom26-rotary",
+    "session": "Upper B + Core",
+    "name": "Rotary torso machine",
+    "sets": 2,
+    "low": 10,
+    "high": 12,
+    "startingWeight": 50,
+    "unit": "lb machine setting",
+    "cue": "Reported 50/60/70 lb; trial 50 lb. Reps per side, smooth comfortable range.",
+    "manualLoad": true
+  },
+  {
+    "id": "bloom26-deadbug",
+    "session": "Upper B + Core",
+    "name": "Alternating leg lowers / dead bug",
+    "sets": 2,
+    "low": 8,
+    "high": 12,
+    "startingWeight": 0,
+    "unit": "lb added",
+    "cue": "Previous overhead 20 lb variation reported; start unweighted to confirm form. Reps per side.",
+    "manualLoad": true
+  },
+  {
+    "id": "bloom26-plank",
+    "session": "Upper B + Core",
+    "name": "Forearm plank",
+    "sets": 2,
+    "low": 30,
+    "high": 60,
+    "startingWeight": 0,
+    "unit": "lb added",
+    "cue": "Reported 60-sec hold. Start around 40 seconds, breathe steadily; shorten if alignment changes.",
+    "metric": "seconds",
+    "initialReps": 40,
+    "manualLoad": true
   }
 ];
-// Preserve the user's reported weighted Russian-twist capability as an OPTIONAL core movement.
-RECOMP_EXERCISES.push({id:'weighted-russian-twist',session:'Upper B + Core',name:'Weighted Russian twist',sets:3,low:18,high:24,startingWeight:20,cue:'20 lb plate (reported baseline), 18–24 TOTAL controlled touches per set, not per side. Keep spine comfortably neutral, rotate upper back slightly rather than wrenching low back; skip if uncomfortable.'});
-// Dedicated short abs-focused reunion-day workout. Reuses known core movements
-// so future progression can read the same training history.
-RECOMP_EXERCISES.push({id:'controlled-leg-rainbow-with-ball',session:'Abs + Core',name:'Controlled leg rainbows (optional finisher)',sets:2,low:10,high:14,startingWeight:0,cue:'Optional finisher: small controlled rainbow arcs with ball between feet, no added load. Keep your back supported. Progress with slower tempo, not heavier ankle weights.'});
-// Source-informed updates: short-girl lifting clips show upper-body splits,
-// lower-body strength work and a dedicated core + cardio day. Their exact loads
-// and nutrition figures are not personal prescriptions.
-RECOMP_EXERCISES.push({id:'weighted-dead-bug',session:'Upper A + Core',name:'Weighted dead bug (alternating legs)',sets:3,low:8,high:12,startingWeight:30,cue:'30 lb single dumbbell above chest held with BOTH hands is your reported prior workload for alternating leg lowers. Keep ribs down and lower back steady. Decrease if it pulls you out of position. Count 8–12 PER SIDE.'});
-RECOMP_EXERCISES.push({id:'cable-crunch',session:'Upper B + Core',name:'Kneeling cable crunch',sets:3,low:10,high:15,cue:'Light/moderate cable stack, move ribs toward pelvis without yanking the arms. The stack number varies by machine. Pause at the shortened position.'});
 export const RECOMP_RECIPES=[
   {
     "id": "blueberry-overnight-oats",
@@ -408,131 +508,15 @@ export const RECOMP_GROCERIES=[
     "note": "Adjust recipes to taste"
   }
 ];
-const TWO_WEEK_MENU=[
-  [
-    "Recovery & skill",
-    "Cottage-cheese berry smoothie (or soy alternative) + toast",
-    "Lemony lentil soup + sourdough",
-    "Paneer/tofu fajita bowl (minimal oil)",
-    "Roasted chickpeas + fruit"
-  ],
-  [
-    "Lower A",
-    "Apple-cinnamon overnight oats + pumpkin seeds",
-    "Tofu, roasted broccoli + brown rice",
-    "Veggie-loaded chickpea pasta + greens",
-    "Fortified soy milk + walnuts"
-  ],
-  [
-    "Upper A + Core",
-    "Spinach mushroom egg scramble + toast",
-    "Spinach dal + roti + cucumber salad",
-    "Dal + roasted zucchini + lemon potatoes",
-    "Berry smoothie (after training if preferred)"
-  ],
-  [
-    "Optional social activity",
-    "Chia-berry oats + soy yogurt",
-    "Miso-ginger tofu noodle soup + greens",
-    "Homemade low-oil veggie pizza + salad",
-    "Carrots + hummus"
-  ],
-  [
-    "Rest + meal prep",
-    "Berry-cinnamon overnight oats + soy yogurt",
-    "Veggie moong-dal khichdi + tofu",
-    "Ginger-garlic tofu veggie stir fry + rice",
-    "Apple + handful of pumpkin seeds"
-  ],
-  [
-    "Lower B",
-    "Eggs + spinach + sourdough",
-    "Rajma rice bowl + cucumber + lemon",
-    "Egg dosa + spinach + tomato chutney",
-    "Soy yogurt + blueberries"
-  ],
-  [
-    "Upper B + Core",
-    "Chia pudding + fortified soy yogurt + berries",
-    "Chickpea-feta (or tofu) spinach wrap",
-    "Roasted cauliflower + sweet potato + herbed chickpeas",
-    "Banana + soy milk (before training if hungry)"
-  ],
-  [
-    "Recovery & skill",
-    "Banana-berry tofu smoothie + toast",
-    "Tofu lentil bolognese + whole-grain pasta",
-    "Egg scramble + spinach + sourdough",
-    "Roasted chickpeas + fruit"
-  ],
-  [
-    "Lower A",
-    "Overnight oats + strawberries",
-    "Ginger tofu soba with bok choy",
-    "Vegetable dal + roti + cucumber",
-    "Fortified soy milk + walnuts"
-  ],
-  [
-    "Upper A + Core",
-    "Savory oats + egg + spinach",
-    "Lentil stew + whole-grain toast",
-    "Chickpea pasta primavera",
-    "Berry smoothie (after training if preferred)"
-  ],
-  [
-    "Optional social activity",
-    "Yogurt berry bowl + chia",
-    "Egg-spinach rice bowl",
-    "Mushroom spinach dosa + soy yogurt dip",
-    "Carrots + hummus"
-  ],
-  [
-    "Rest + meal prep",
-    "Blueberry oats + soy yogurt",
-    "Rajma + brown rice + sautéed spinach",
-    "Roasted pepper and tofu pita + greens",
-    "Apple + handful of pumpkin seeds"
-  ],
-  [
-    "Lower B",
-    "Spinach egg-and-toast plate",
-    "Veggie moong khichdi + tofu",
-    "Cauliflower-chickpea curry + rice",
-    "Soy yogurt + blueberries"
-  ],
-  [
-    "Upper B + Core",
-    "Chia-mango pudding + soy yogurt",
-    "Chickpea spinach lemon wrap",
-    "Tofu lemon herb sheet-pan veg + potatoes",
-    "Banana + soy milk (before training if hungry)"
-  ]
-];
-const DAY_MS=86400000;
-const utcDay=key=>Date.parse(key+'T12:00:00Z');
+
 export const dayIndex=key=>Math.round((utcDay(key)-utcDay(RECOMP_START))/DAY_MS);
 export function buildRecompDay(key){
- const i=dayIndex(key);if(!Number.isFinite(i)||i<0||i>=56)return null;
- const week=Math.floor(i/7)+1;
- let [session,breakfast,lunch,dinner,snack]=TWO_WEEK_MENU[i%14];
- if(key==='2026-11-25')session='Abs + Core';
- const lifting=['Lower A','Lower B','Upper A + Core','Upper B + Core','Abs + Core'].includes(session);
- const recovery=session==='Recovery & skill';
- const prep=session==='Rest + meal prep';
- const cardio=lifting?'Your usual 20–30 min incline treadmill (3 mph, 12%) or StairMaster if you have time and energy':recovery||session==='Optional social activity'?'Optional relaxed 20–30 min walk':'Rest or optional gentle walk';
- let note=lifting?'Record load, reps, technique and recovery after training':'Rest counts';
- if(key==='2026-11-25')note='High-school reunion day: dedicated abs + core session. Keep it manageable before the event; no need to chase exhaustion.';
- if(key==='2026-11-26'||key==='2026-12-25'||key==='2027-01-01')note='Holiday: move or shorten training if needed; no catch-up punishment';
- if(key==='2026-12-22'||key==='2027-01-19')note='Review strength, energy, appetite, cycle and digestion';
- return {date:key,week,session,breakfast,lunch,dinner,snack,cardio,note,focus:WEEK_FOCUS[week-1],prep:recovery?'10-minute greens/protein top-up':prep?'Batch-cook grains, legumes and 2–3 days of vegetables':'Pack next meal and training clothes; no rigid restriction'};
+ const i=dayIndex(key);if(!Number.isFinite(i)||i<0||i>=RECOMP_LENGTH)return null;
+ const week=Math.floor(i/7)+1, session=WEEKLY_SPLIT[i%7];
+ const lifting=session!=='Recovery walk';
+ const travel=key>='2026-12-23'&&key<='2026-12-27';
+ const note=travel?'Holiday travel: this is a flexible plan; skip or shorten sessions as needed. No catch-up workouts.':lifting?'Log actual sets, technique and recovery.':'Company park walk or a true rest day.';
+ return {date:key,week,session,breakfast:'Eggs and toast, oats or yogurt',lunch:'Indian meal with a protein source',dinner:'Balanced home-cooked meal',snack:'Fruit and yogurt or smoothie',cardio:'Optional comfortable walk; no required cardio finish',note,focus:WEEK_FOCUS[week-1],prep: lifting?'Pack a snack and gym clothes; eat after training.':'Take a company park walk if it feels good; no gym needed.'};
 }
-export function allRecompDays(){
- return Array.from({length:56},(_,i)=>buildRecompDay(new Date(utcDay(RECOMP_START)+DAY_MS*i).toISOString().slice(0,10)));
-}
-export function exercisesForSession(session){
- if(session==='Abs + Core'){
-  const chosen=['weighted-straight-leg-captain-s-chair-raise','weighted-russian-twist','weighted-dead-bug','cable-crunch','controlled-leg-rainbow-with-ball'];
-  return chosen.map(id=>RECOMP_EXERCISES.find(ex=>ex.id===id)).filter(Boolean);
- }
- return RECOMP_EXERCISES.filter(x=>x.session===session);
-}
+export function allRecompDays(){return Array.from({length:RECOMP_LENGTH},(_,i)=>buildRecompDay(dateAt(i)));}
+export function exercisesForSession(session){return RECOMP_EXERCISES.filter(x=>x.session===session);}

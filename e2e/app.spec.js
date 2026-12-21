@@ -210,3 +210,35 @@ test('hair poster adapts to phone width and the selected weekday',async({page})=
  expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);
  expect(sizes.colCount).toBe(1);
 });
+
+test('Bloom fitness reset and private food journal persist through reload',async({page})=>{
+ const errors=[];page.on('pageerror',err=>errors.push(err.message));
+ await page.goto('/my-wellness/#body-recomp',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.recomp-garden')).toBeVisible();
+ await expect(page.locator('.rg-week-cell')).toHaveCount(7);
+ await page.getByLabel('Choose day').fill('2026-12-22');
+ await page.getByRole('button',{name:'My workouts',exact:true}).click();
+ await expect(page.locator('.rg-exercise')).toHaveCount(6);
+ await expect(page.getByRole('heading',{name:'Supported Bulgarian split squat'})).toBeVisible();
+ await page.locator('.rg-exercise').filter({has:page.getByRole('heading',{name:'Leg press (machine)'})}).getByLabel("Edit today's planned weight (lb)").fill('65');
+ await page.getByLabel('Choose day').fill('2026-12-26');
+ await expect(page.locator('.rg-exercise').filter({has:page.getByRole('heading',{name:'Leg press (machine)'})}).locator('.rg-target')).toContainText('65 lb');
+ await page.getByLabel('Choose day').fill('2026-12-27');
+ await expect(page.locator('.rg-exercise').filter({has:page.getByRole('heading',{name:'Forearm plank'})})).toContainText('Target seconds');
+ await page.getByRole('button',{name:'Food journal',exact:true}).click();
+ await page.getByLabel('Meal name').fill('Egg breakfast');
+ await page.getByLabel('Ingredient',{exact:true}).fill('Eggs');
+ await page.getByLabel('Brand (optional)').fill('Test brand');
+ await page.getByLabel('Actual amount').fill('2 eggs');
+ await page.getByRole('button',{name:'Save meal',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Egg breakfast'})).toBeVisible();
+ await page.getByLabel('Paste meal JSON for 2026-12-27').fill(JSON.stringify({date:'2026-12-27',meals:[{meal:'Smoothie',occasion:'Afternoon snack',ingredients:[{item:'Yogurt',brand:'Example',amount:'One scoop'}]}]}));
+ await page.getByRole('button',{name:'Import entries'}).click();
+ await expect(page.getByRole('heading',{name:'Smoothie'})).toBeVisible();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByLabel('Choose day').fill('2026-12-27');
+ await page.getByRole('button',{name:'Food journal',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Egg breakfast'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Smoothie'})).toBeVisible();
+ expect(errors).toEqual([]);
+});

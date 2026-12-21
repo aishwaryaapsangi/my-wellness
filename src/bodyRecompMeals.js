@@ -1,6 +1,8 @@
 // Food-first vegetarian meal inspiration. Quantities are grocery estimates,
 // not calorie limits, medical prescriptions, or promises to "detox" skin.
+import {RECOMP_START,RECOMP_LENGTH,RECOMP_WEEKS} from './bodyRecompData.js';
 const G={
+ english_muffin:['Grains',1,'each'],almond_milk:['Drinks',1,'cup'],coffee:['Drinks',1,'serving'],cabbage:['Vegetables',1,'cup'],corn:['Vegetables',.5,'cup'],rice_paper:['Grains',4,'sheets'],sesame_oil:['Pantry',1,'tsp'],soy_sauce:['Pantry',1,'tbsp'],spring_onion:['Produce',2,'stalks'],
  oats:['Grains',.5,'cup'],chia:['Pantry',1,'tbsp'],berries:['Fruit',.5,'cup'],banana:['Fruit',1,'each'],apple:['Fruit',1,'each'],mango:['Fruit',.5,'cup'],lemon:['Produce',.5,'each'],ginger:['Produce',1,'inch'],spinach:['Greens',1,'cup'],cilantro:['Greens',.25,'bunch'],broccoli:['Vegetables',1,'cup'],cauliflower:['Vegetables',1,'cup'],carrots:['Vegetables',1,'each'],pepper:['Vegetables',.5,'each'],onion:['Vegetables',.5,'each'],tomato:['Vegetables',1,'each'],cucumber:['Vegetables',.5,'each'],eggplant:['Vegetables',.5,'each'],okra:['Vegetables',1,'cup'],peas:['Vegetables',.5,'cup'],potato:['Vegetables',1,'each'],sweet_potato:['Vegetables',1,'each'],mushrooms:['Vegetables',1,'cup'],zucchini:['Vegetables',.5,'each'],squash:['Vegetables',1,'cup'],avocado:['Fruit',.25,'each'],eggs:['Protein',2,'each'],paneer:['Protein',100,'g'],yogurt:['Protein',.75,'cup'],cottage_cheese:['Protein',.5,'cup'],soy_milk:['Drinks',1,'cup'],milk:['Drinks',1,'cup'],lentils:['Protein',.33,'cup dry'],moong:['Protein',.33,'cup dry'],beans:['Protein',.75,'cup cooked'],chickpeas:['Protein',.75,'cup cooked'],sourdough:['Grains',2,'slices'],rice:['Grains',.5,'cup dry'],roti:['Grains',2,'each'],wrap:['Grains',1,'each'],dosa_batter:['Grains',.75,'cup'],pasta:['Grains',2,'oz dry'],noodles:['Grains',2,'oz dry'],feta:['Protein',1,'oz'],cheese:['Protein',1,'oz'],pumpkin_seeds:['Pantry',1,'tbsp'],walnuts:['Pantry',2,'tbsp'],peanut_butter:['Pantry',1,'tbsp'],olive_oil:['Pantry',1,'tsp'],spices:['Pantry',1,'set'],miso:['Pantry',1,'tbsp'],herbs:['Greens',1,'small bunch'],bread:['Grains',2,'slices'],tortilla:['Grains',1,'each'],garlic:['Produce',2,'cloves'],broth:['Pantry',1,'cup']
 };
 const r=(id,name,type,shop,ingredients,steps,note,highlights)=>({id,name,type,shop,ingredients,instructions:steps,adjustments:note,nutrients:highlights,yield:'1 generous serving; adjust to appetite'});
@@ -30,8 +32,14 @@ r('egg-bowl','Egg & spinach rice bowl','Lunch / Dinner',['eggs','rice','spinach'
 r('zucchini-wrap','Garlic mushroom feta pita','Lunch / Dinner',['mushrooms','zucchini','feta','bread','spinach','garlic','lemon'],'Mushrooms, zucchini, garlic, a little feta, greens and toasted pita','Sauté mushrooms and zucchini on nonstick, finish with garlic-lemon sauce, fill pita and add greens.','For higher protein add chickpeas.','Vegetables, protein, balanced meal'),
 r('sabudana-bhaji','Vegetable sabudana bhaji with yogurt','Lunch / Dinner',['potato','peas','carrots','yogurt','peanut_butter','lemon','spices'],'Soaked sabudana (tapioca pearls), potato, peas, carrot, cumin, lemon, roasted ground peanuts; yogurt on side','Soak sabudana according to package, steam potato, toss briefly with vegetables and spices until pearls turn translucent.','Tapioca is mostly starch; pair with yogurt or eggs for protein. Confirm if this is the sabu bhaji you meant.','Carbs, vegetables; protein side')
 ];
-const breakfast=['overnight-oats','eggs-sourdough','chia-pudding','berry-smoothie','overnight-oats','eggs-sourdough','chia-pudding'];
-const snack=['berry-smoothie','chia-pudding','eggs-sourdough'];
+RICH_RECIPES.push(
+ r('latte-eggs','Homemade Reese’s latte + eggs and English muffin','Breakfast',['coffee','almond_milk','peanut_butter','eggs','english_muffin'],'Your espresso, peanut butter, hazelnut spread, chocolate sauce, almond milk and cream; eggs and toasted English muffin','Make your latte as usual and cook eggs; toast muffin. Eat breakfast together or split into two occasions if preferred.','Amounts are according to appetite; no need to swap out the latte.','Protein, carbohydrates, fats'),
+ r('egg-fried-rice','Cabbage and vegetable egg fried rice','Lunch / Dinner',['eggs','rice','cabbage','broccoli','corn','onion','garlic','spring_onion','soy_sauce','sesame_oil'],'Rice, eggs, cabbage, broccoli, corn, garlic, onion, scallions, soy sauce, sesame and chili oil','Scramble eggs first; sauté vegetables, add rice and soy sauce, return eggs, finish with scallions.','Use vegetables on hand and season to taste.','Egg protein, grains and vegetables'),
+ r('rice-paper-dumplings','Baked veggie rice-paper dumplings + dal','Lunch / Dinner',['rice_paper','cabbage','broccoli','cauliflower','corn','lentils','soy_sauce','sesame_oil'],'Rice paper, shredded cabbage and vegetables, soy sauce, oil for brushing; dal alongside','Cook filling until excess moisture evaporates. Soften wrappers, fill and fold, brush with oil and bake until crisp. Serve with dal or paneer.','Adjust portions to appetite.','Vegetables, carbs and lentil or paneer protein'),
+ r('yogurt-berry-smoothie','Berry banana Greek yogurt smoothie','Breakfast / Snack',['berries','banana','almond_milk','yogurt'],'Berries, banana, almond milk, Greek yogurt; your usual protein powder only if approved by your clinician','Blend until smooth; adjust thickness and enjoy alongside a meal or snack.','Use any berries and adjust to hunger.','Protein, fruit and carbohydrates')
+);
+const breakfast=['latte-eggs','eggs-sourdough','chia-pudding','berry-smoothie','overnight-oats','eggs-sourdough','chia-pudding'];
+const snack=['yogurt-berry-smoothie','chia-pudding','eggs-sourdough'];
 export const MORNING_RITUALS=[
  {title:'Green smoothie with breakfast',detail:'Spinach + kiwi/berries + banana + water/soy milk. A food, not a cleanse.'},
  {title:'Ginger-lemon water',detail:'A small diluted ginger-lemon drink if you enjoy it; plain water is equally fine. Skip if reflux worsens.'},
@@ -46,14 +54,18 @@ export const MORNING_RITUALS=[
 // Freeze portions you will not eat within 3–4 days; refresh midweek.
 // The plan deliberately does NOT demand seven different home-cooked dishes.
 export const WEEKLY_BATCHES=[
- {lunchMain:'veggie-khichdi',lunchAlt:'chickpea-feta-wrap',dinnerMain:'brinjal-bhaji',dinnerAlt:'sheet-pan-veg'},
+ {lunchMain:'egg-fried-rice',lunchAlt:'palak-paneer',dinnerMain:'rice-paper-dumplings',dinnerAlt:'spinach-dal'},
  {lunchMain:'rajma-rice',lunchAlt:'egg-bowl',dinnerMain:'palak-paneer',dinnerAlt:'ginger-soup'},
  {lunchMain:'spinach-dal',lunchAlt:'jalapeno-wrap',dinnerMain:'bhindi-bhaji',dinnerAlt:'potato-pea-bhaji'},
  {lunchMain:'lentil-pasta',lunchAlt:'egg-bowl',dinnerMain:'fajita-paneer',dinnerAlt:'butternut-soup'},
  {lunchMain:'potato-pea-bhaji',lunchAlt:'chickpea-feta-wrap',dinnerMain:'sheet-pan-veg',dinnerAlt:'paneer-pizza'},
  {lunchMain:'brinjal-bhaji',lunchAlt:'rajma-rice',dinnerMain:'ginger-soup',dinnerAlt:'palak-paneer'},
  {lunchMain:'chickpea-feta-wrap',lunchAlt:'egg-bowl',dinnerMain:'buffalo-cauliflower',dinnerAlt:'spinach-dal'},
- {lunchMain:'bhindi-bhaji',lunchAlt:'sabudana-bhaji',dinnerMain:'butternut-soup',dinnerAlt:'paneer-pizza'}
+ {lunchMain:'bhindi-bhaji',lunchAlt:'sabudana-bhaji',dinnerMain:'butternut-soup',dinnerAlt:'paneer-pizza'},
+ {lunchMain:'veggie-khichdi',lunchAlt:'egg-fried-rice',dinnerMain:'brinjal-bhaji',dinnerAlt:'rice-paper-dumplings'},
+ {lunchMain:'palak-paneer',lunchAlt:'egg-bowl',dinnerMain:'fajita-paneer',dinnerAlt:'ginger-soup'},
+ {lunchMain:'rajma-rice',lunchAlt:'zucchini-wrap',dinnerMain:'spinach-dal',dinnerAlt:'paneer-pizza'},
+ {lunchMain:'egg-fried-rice',lunchAlt:'chickpea-feta-wrap',dinnerMain:'palak-paneer',dinnerAlt:'rice-paper-dumplings'}
 ];
 const LUNCH_ALTERNATE_DAYS=[3,6];
 const DINNER_ALTERNATE_DAYS=[2,5];
@@ -67,10 +79,10 @@ export function weeklyBatchSummary(week){
           {id:plan.dinnerAlt,name:recipeById(plan.dinnerAlt)?.name,servings:2,role:'Quick alternate'}]
  };
 }
-const dateIndex=key=>Math.round((Date.parse(key+'T12:00:00Z')-Date.parse('2026-11-25T12:00:00Z'))/86400000);
+const dateIndex=key=>Math.round((Date.parse(key+'T12:00:00Z')-Date.parse(RECOMP_START+'T12:00:00Z'))/86400000);
 export const recipeById=id=>RICH_RECIPES.find(r=>r.id===id);
 export function mealIdsForDate(date){
- const idx=dateIndex(date);if(idx<0||idx>=56)return null;
+ const idx=dateIndex(date);if(idx<0||idx>=RECOMP_LENGTH)return null;
  const week=Math.floor(idx/7),day=idx%7;
  const batch=WEEKLY_BATCHES[week];
  return {week:week+1,breakfast:breakfast[(day+week)%7],
@@ -85,9 +97,9 @@ export function namedMeal(date,kind,fitness={}){
  return fitness.mealOverrides?.[date]?.[kind]||recipeById(p[kind])?.name||'Flexible nourishing meal';
 }
 export function weeklyGrocery(week,fitness={}){
- if(week<1||week>8)return [];
+ if(week<1||week>RECOMP_WEEKS)return [];
  const totals=new Map();
- const first=new Date(Date.parse('2026-11-25T12:00:00Z')+(week-1)*7*86400000);
+ const first=new Date(Date.parse(RECOMP_START+'T12:00:00Z')+(week-1)*7*86400000);
  for(let d=0;d<7;d++){
   const date=new Date(first.valueOf()+d*86400000).toISOString().slice(0,10);
   const p=mealIdsForDate(date);
@@ -107,5 +119,5 @@ export function weeklyGrocery(week,fitness={}){
  .map(v=>({...v,amount:Math.round(v.amount*10)/10,label:v.key.replaceAll('_',' ')}));
 }
 export function weeklyMealDates(week){
- return Array.from({length:7},(_,i)=>new Date(Date.parse('2026-11-25T12:00:00Z')+((week-1)*7+i)*86400000).toISOString().slice(0,10));
+ return Array.from({length:7},(_,i)=>new Date(Date.parse(RECOMP_START+'T12:00:00Z')+((week-1)*7+i)*86400000).toISOString().slice(0,10));
 }
