@@ -135,6 +135,10 @@ test('Dec 24 comeback uses saved prior checklist and does not move completed ite
  assert.ok(resumedTasks(plan,'2026-12-24',true).filter(t=>!t.optional).reduce((s,t)=>s+t.minutes,0)<=15);
  const blank=buildDec24Resume({});
  assert.ok(blank.days['2026-12-24'].tasks.some(t=>t.problemId===1389));
+ assert.ok(blank.history['2026-12-21'].moved.some(t=>t.label.includes('#1389')));
+ assert.equal(getDailyTasks('2026-12-21',{resumePlan:blank}).length,0);
+ assert.ok(getDailyTasks('2026-12-21',{resumePlan:plan}).some(t=>t.id===done.id));
+ assert.ok(!blank.days['2026-12-24'].tasks[0].optional);
  assert.equal(blank.lastChecked,null);
  assert.ok(blank.days['2026-12-24'].tasks.filter(t=>!t.optional).reduce((s,t)=>s+t.minutes,0)<=55);
  assert.ok(Object.values(blank.days).flatMap(d=>d.tasks).some(t=>t.problemId===217));

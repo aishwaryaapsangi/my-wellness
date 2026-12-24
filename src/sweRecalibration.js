@@ -97,19 +97,20 @@ export function buildDec24Resume(baseline={}){
   const pending=src<RESUME_DATE?tasks.filter(t=>!checks[t.id]):tasks;
   if(pending.length){groups.push({title:d.title,tasks:[...carry,...pending]});carry=[];}
  }
- const result={};let date=RESUME_DATE;
+ const result={},carried={};let date=RESUME_DATE;
  const blocked=d=>d==='2026-12-25'||d==='2027-01-01'||new Date(time(d)).getUTCDay()===0;
  for(const group of groups){
   while(blocked(date)){result[date]=recovery(date);date=addDays(date,1);}
   const tasks=group.tasks.map(t=>{
    const sourceDate=t.id.slice(0,10),moved=sourceDate!==date;
    const id=moved?date+':resume-'+t.id:t.id;
+   if(moved&&sourceDate<RESUME_DATE)carried[t.id]=date;
    const next={...t,id,sourceDate};
    if(t.category==='project'||t.category==='java'||t.category==='engineering'){
     return {...next,label:'Optional Java / engineering · '+t.label,minutes:Math.min(12,t.minutes),optional:true,detail:t.detail+' Work on just one small step; ScreenScore is the main project block.'};
    }
    if(t.category==='career')return {...next,minutes:10,optional:true};
-   return {...next,minutes:Math.min(t.minutes,t.category==='leetcode'?25:8),detail:t.detail+(moved&&sourceDate<RESUME_DATE?' (Rolled forward from '+sourceDate+'.)':'')};
+   return {...next,label:t.label==='Tiny Sunday review'?'Tiny optional array recall':t.label,minutes:Math.min(t.minutes,t.category==='leetcode'?25:8),detail:t.detail.replace('No new LeetCode today.','')+(moved&&sourceDate<RESUME_DATE?' (Rolled forward from '+sourceDate+'.)':'')};
   });
   // Keep a single essential LeetCode problem per day; older recall and previews
   // are optional, especially on the Christmas comeback.
@@ -118,12 +119,18 @@ export function buildDec24Resume(baseline={}){
   if(foundLC)for(const t of tasks){if(t.category==='review')t.optional=true;}
   tasks.push(resumeProject(date));
   if(new Date(time(date)).getUTCDay()===3)tasks.push({id:date+':resume-ai',type:'ai-review',category:'engineering',label:'Optional AI / Java study touchpoint',detail:'Spend up to 10 minutes on one concept or one practical experiment only if energy allows.',minutes:10,optional:true});
-  result[date]={title:group.title,tasks};
+  result[date]={title:group.title.replace(' + travel',''),tasks:tasks.sort((a,b)=>Number(a.optional)-Number(b.optional))};
   date=addDays(date,1);
  }
- return {days:result,lastChecked,start:RESUME_DATE,end:addDays(date,-1)};
+ const history={};
+ for(let day='2026-12-20';day<RESUME_DATE;day=addDays(day,1)){
+  const original=recalibratedTasks(day,false)||[],moved=original.filter(t=>carried[t.id]);
+  if(moved.length)history[day]={title:'Unfinished tasks moved forward',tasks:original.filter(t=>!carried[t.id]),moved:moved.map(t=>({label:t.label,date:carried[t.id]}))};
+ }
+ return {days:result,history,lastChecked,start:RESUME_DATE,end:addDays(date,-1)};
 }
 export function resumedTasks(plan,date,light=false){
+ const history=plan?.history?.[date];if(history)return history.tasks;
  const day=plan?.days?.[date];if(!day)return null;
  if(!light)return day.tasks;
  // Light mode keeps one useful coding touchpoint, with personal project optional.
