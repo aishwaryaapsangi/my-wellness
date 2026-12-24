@@ -122,6 +122,19 @@ export function buildDec24Resume(baseline={}){
   result[date]={title:group.title.replace(' + travel',''),tasks:tasks.sort((a,b)=>Number(a.optional)-Number(b.optional))};
   date=addDays(date,1);
  }
+ const firstDay=result[RESUME_DATE];
+ if(firstDay){
+  const displaced=firstDay.tasks.find(t=>t.category==='leetcode'&&t.problemId!==27);
+  if(displaced){
+   const next=Object.keys(result).find(d=>d>RESUME_DATE&&result[d].tasks.some(t=>t.type==='personal-project')&&!result[d].tasks.some(t=>t.category==='leetcode'));
+   if(next){
+    firstDay.tasks=firstDay.tasks.filter(t=>t.id!==displaced.id);
+    const id=next+':deferred-'+displaced.id.slice(11);
+    result[next].tasks.unshift({...displaced,id,optional:false});
+    for(const [original,movedTo] of Object.entries(carried))if(movedTo===RESUME_DATE&&displaced.id.endsWith(original))carried[original]=next;
+   }
+  }
+ }
  const history={};
  for(let day='2026-12-20';day<RESUME_DATE;day=addDays(day,1)){
   const original=recalibratedTasks(day,false)||[],moved=original.filter(t=>carried[t.id]);

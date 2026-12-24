@@ -19,7 +19,9 @@ test('Remove Element stays on the same day after a checkbox and a logged solve; 
  const db=initial(),before=build(db);
  const assigned=before.tasks.find(t=>t.problemId===27);
  assert.ok(assigned,'Remove Element assigned');
- assert.equal(before.priority.length,3);
+ assert.equal(before.priority.length,1);
+ assert.deepEqual(before.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId),[27]);
+ assert.ok(isDailyTaskDone(assigned,db,date),'reported completion without a manufactured grade');
  const frozen=preserveDailyPlan(db,date,before);
  const checked={...frozen,planChecks:{[assigned.id]:true}};
  assert.deepEqual(ids(build(checked)),ids(before));
@@ -66,4 +68,33 @@ test('Dojo today filter retains completed cards while the live recall backlog ad
  assert.deepEqual(a.map(p=>p.id),b.map(p=>p.id));
  assert.ok(b.some(p=>p.id===27));
  assert.ok(!filterLeetCodeProblems(bank,solved,{status:'backlog',today:date}).some(p=>p.id===27));
+});
+
+test('legacy multi-question snapshots migrate without losing checks, attempts or other required work',()=>{
+ const db=initial(),old={version:1,date,tasks:[
+ {id:date+':recal',category:'leetcode',problemId:1389,label:'Create Target Array',minutes:20},
+ {id:date+':leet-due-27',category:'leetcode',problemId:27,label:'LeetCode #27 Remove Element',minutes:25,optional:true},
+ {id:date+':leet-due-66',category:'leetcode',problemId:66,label:'Plus One',minutes:25,optional:true},
+ {id:date+':concept',category:'dsa',label:'HashSet',minutes:8},
+ {id:date+':resume-screenscore',category:'project',label:'ScreenScore',minutes:20}
+ ],priority:[{problemId:27,title:'Remove Element',taskId:date+':leet-due-27'},{problemId:66,title:'Plus One',taskId:date+':leet-due-66'}]};
+ const prior={...db,dailyPlanSnapshots:{[date]:old},planChecks:{[date+':leet-due-27']:true,[date+':leet-due-66']:true}};
+ const next=build(prior),saved=preserveDailyPlan(prior,date,next);
+ assert.equal(next.version,2);
+ assert.deepEqual(next.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId),[27]);
+ assert.deepEqual(next.tasks.filter(t=>t.category!=='leetcode').map(t=>t.id),[date+':concept',date+':resume-screenscore']);
+ assert.deepEqual(saved.planChecks,prior.planChecks);assert.deepEqual(saved.problems,prior.problems);
+ assert.deepEqual(build(saved),next);
+ assert.equal(isDailyTaskDone(next.tasks[0],{...saved,planChecks:{[date+':leet-due-27']:false}},date),false);
+});
+test('all forward checklists cap new and recalled questions at one, including optional previews',()=>{
+ const db=initial();
+ for(let i=0;i<85;i++){
+  const day=new Date(Date.parse(date+'T12:00:00Z')+i*86400000).toISOString().slice(0,10);
+  const next=build(db,day);
+  assert.ok(next.tasks.filter(t=>t.category==='leetcode').length<=1,day);
+  assert.ok(next.priority.length<=1,day);
+  assert.ok(next.tasks.filter(t=>t.category!=='leetcode').every(t=>t.problemId==null),day);
+  if(day==='2026-12-25'||new Date(day+'T12:00:00Z').getUTCDay()===0)assert.equal(next.tasks.filter(t=>t.category==='leetcode').length,0,day);
+ }
 });
