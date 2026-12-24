@@ -10,7 +10,9 @@ const bank=[
  {id:283,title:'Move Zeroes',difficulty:'Easy',pattern:'Two Pointers'},
  {id:66,title:'Plus One',difficulty:'Easy',pattern:'Arrays'},
  {id:217,title:'Contains Duplicate',difficulty:'Easy',pattern:'HashSet'},
- {id:1389,title:'Create Target Array',difficulty:'Easy',pattern:'ArrayList'}
+ {id:1389,title:'Create Target Array',difficulty:'Easy',pattern:'ArrayList',prior:true},
+ {id:1,title:'Two Sum',difficulty:'Easy',pattern:'HashMap'},
+ {id:242,title:'Valid Anagram',difficulty:'Easy',pattern:'HashMap'}
 ];
 const initial=()=>({resumeDec24Checks:{},planChecks:{},problems:Object.fromEntries(bank.slice(0,4).map((p,i)=>[p.id,logProblemAttempt({},i===0?'red':'yellow','2026-12-10','','','old-'+p.id,i===0?'struggled':'normal')]))});
 const build=(db,day=date,allProblems=bank)=>buildStudyDayPlan({date:day,db,allProblems});
@@ -20,7 +22,8 @@ test('Remove Element stays on the same day after a checkbox and a logged solve; 
  const assigned=before.tasks.find(t=>t.problemId===27);
  assert.ok(assigned,'Remove Element assigned');
  assert.equal(before.priority.length,1);
- assert.deepEqual(before.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId),[27]);
+ assert.deepEqual(before.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId),[27,1]);
+ assert.deepEqual(before.tasks.filter(t=>t.category==='leetcode').map(t=>t.slot),['recall','new']);
  assert.ok(isDailyTaskDone(assigned,db,date),'reported completion without a manufactured grade');
  const frozen=preserveDailyPlan(db,date,before);
  const checked={...frozen,planChecks:{[assigned.id]:true}};
@@ -80,21 +83,37 @@ test('legacy multi-question snapshots migrate without losing checks, attempts or
  ],priority:[{problemId:27,title:'Remove Element',taskId:date+':leet-due-27'},{problemId:66,title:'Plus One',taskId:date+':leet-due-66'}]};
  const prior={...db,dailyPlanSnapshots:{[date]:old},planChecks:{[date+':leet-due-27']:true,[date+':leet-due-66']:true}};
  const next=build(prior),saved=preserveDailyPlan(prior,date,next);
- assert.equal(next.version,2);
- assert.deepEqual(next.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId),[27]);
+ assert.equal(next.version,3);
+ assert.deepEqual(next.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId),[27,1]);
  assert.deepEqual(next.tasks.filter(t=>t.category!=='leetcode').map(t=>t.id),[date+':concept',date+':resume-screenscore']);
  assert.deepEqual(saved.planChecks,prior.planChecks);assert.deepEqual(saved.problems,prior.problems);
  assert.deepEqual(build(saved),next);
  assert.equal(isDailyTaskDone(next.tasks[0],{...saved,planChecks:{[date+':leet-due-27']:false}},date),false);
 });
-test('all forward checklists cap new and recalled questions at one, including optional previews',()=>{
+test('all forward checklists cap new and recalled questions at one each, including optional previews',()=>{
  const db=initial();
  for(let i=0;i<85;i++){
   const day=new Date(Date.parse(date+'T12:00:00Z')+i*86400000).toISOString().slice(0,10);
   const next=build(db,day);
-  assert.ok(next.tasks.filter(t=>t.category==='leetcode').length<=1,day);
+  assert.ok(next.tasks.filter(t=>t.category==='leetcode').length<=2,day);
+  assert.ok(next.tasks.filter(t=>t.slot==='new').length<=1,day);
+  assert.ok(next.tasks.filter(t=>t.slot==='recall').length<=1,day);
+  assert.equal(new Set(next.tasks.filter(t=>t.category==='leetcode').map(t=>t.problemId)).size,next.tasks.filter(t=>t.category==='leetcode').length,day);
   assert.ok(next.priority.length<=1,day);
   assert.ok(next.tasks.filter(t=>t.category!=='leetcode').every(t=>t.problemId==null),day);
   if(day==='2026-12-25'||new Date(day+'T12:00:00Z').getUTCDay()===0)assert.equal(next.tasks.filter(t=>t.category==='leetcode').length,0,day);
  }
+});
+
+test('v2 single-question snapshots restore exactly one new slot, and both stay fixed after solving',()=>{
+ const db=initial();
+ const old={version:2,date,tasks:[{id:date+':leet-due-27',category:'leetcode',type:'leet-due',problemId:27,label:'LeetCode #27 Remove Element',minutes:25,reportedDone:true}],priority:[{problemId:27,title:'Remove Element',taskId:date+':leet-due-27'}]};
+ const migrated=build({...db,dailyPlanSnapshots:{[date]:old}});
+ assert.deepEqual(migrated.tasks.map(t=>t.slot),['recall','new']);
+ const fresh=migrated.tasks.find(t=>t.slot==='new');
+ let saved=preserveDailyPlan({...db,dailyPlanSnapshots:{[date]:old}},date,migrated);
+ saved={...saved,problems:{...saved.problems,[fresh.problemId]:logProblemAttempt({},'green',date,'code','','new')}};
+ assert.deepEqual(build(saved),migrated);
+ assert.ok(isDailyTaskDone(fresh,saved,date));
+ assert.equal(build(saved).tasks.filter(t=>t.category==='leetcode').length,2);
 });

@@ -10,7 +10,7 @@ import {ENGINEERING_MICROS,engineeringDueLessons} from './sweEngineeringMicro.js
 import {prioritizeDueProblems} from './sweInterviewPriorities.js';
 import {selectNewLeetCode,LEETCODE_PHASES} from './sweLeetCodeCurriculum.js';
 import {leetCodeDueDate} from './leetcodeStudyModel.js';
-import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,getChecklistTasks,isDailyTaskDone,recordsBeforeStudyDay,singleQuestionPlan} from './sweDailyChecklist.js';
+import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,getChecklistTasks,isDailyTaskDone,recordsBeforeStudyDay,twoQuestionPlan} from './sweDailyChecklist.js';
 import './swe-integrated-plan.css';
 
 const start='2026-11-16';
@@ -67,7 +67,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
   const light=!!lightDays[date]&&new Date(date+'T12:00:00Z').getUTCDay()!==0;
   const prior=recordsBeforeStudyDay(db.problems||{},date);
   const options={resumePlan,sprintOverride:overrides[sprintForDate(date).id],newProblem:new Date(date+'T12:00:00Z').getUTCDay()===0?null:selectNewLeetCode(date,allProblems,prior)};
-  const plan=fixed||singleQuestionPlan({date,tasks:getDailyTasks(date,options),priority:[]},db,date,prioritizeDueProblems(allProblems,prior,date));
+  const plan=fixed||twoQuestionPlan({date,tasks:getDailyTasks(date,options),priority:[]},db,date,prioritizeDueProblems(allProblems,prior,date),allProblems,resumePlan);
   return {resumePlan,fixedTasks:getChecklistTasks(plan,light),isDone:(t)=>isDailyTaskDone(t,db,date)};
  };
  const dayDone=dayTasks.filter(t=>done(t)&&!t.optional).length;
@@ -164,7 +164,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
        <button className="sip-underlink" onClick={()=>setEditingFocus(v=>!v)}><Settings2 size={14}/> {editingFocus?'Close this week’s customization':'Customize this week’s rotation'}</button>
        {editingFocus&&<div className="sip-editor">{[['dsa','DSA focus'],['engineering','Weekly tech skill'],['engineeringExercise','Engineering drill'],['project','Project deliverable'],['career','Career action']].map(([key,label])=><label key={key}>{label}<textarea rows={2} value={userWeek[key]||''} onChange={e=>setFocus(key,e.target.value)}/></label>)}<button onClick={resetFocus}>Restore handbook suggestions</button></div>}
       </div>
-      <div className="sip-panel"><span className="sip-eyebrow">REVISIT, DON'T RESTART</span><h3>Priority LeetCode reattempts</h3><p className="sip-muted">One LeetCode question per study day, including recall. Completed assignments stay put; extra due items wait in the Dojo backlog.</p>
+      <div className="sip-panel"><span className="sip-eyebrow">REVISIT, DON'T RESTART</span><h3>Priority LeetCode reattempts</h3><p className="sip-muted">One new problem + one active recall per study day. Completed assignments stay put; extra due items wait in the Dojo backlog.</p>
        {snapshot.priority.map(p=>{const t=snapshot.tasks.find(t=>t.id===p.taskId),completed=t&&done(t);return <button key={p.problemId} className="sip-review-link" onClick={()=>onOpenProblem(p.problemId)}>{completed?<CheckCircle2 size={15}/>:<RefreshCcw size={15}/>}<span><strong>#{p.problemId} {p.title}</strong><small>{completed?'Completed for this day'+(leetCodeDueDate(db.problems?.[p.problemId])?' · next recall '+leetCodeDueDate(db.problems[p.problemId]):''):p.dueDate?'Assigned recall · originally due '+p.dueDate:'Assigned recall'}</small></span><ChevronRight size={15}/></button>})}
        {!snapshot.priority.length&&<p className="sip-empty-inline">No active recall assigned for this date. Your other due reviews wait in the Dojo backlog.</p>}
       </div>

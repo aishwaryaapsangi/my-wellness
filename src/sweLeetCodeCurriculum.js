@@ -90,8 +90,8 @@ export function isNewProblemEligible(problem,date,records={}){
  // auto-assigned until the mixed interview chapter.
  return date>='2027-03-08';
 }
-export function selectNewLeetCode(date,problems=[],records={},excludeIds=[]){
- const reset=recalibratedDay(date);
+export function selectNewLeetCode(date,problems=[],records={},excludeIds=[],ignoreRecalibration=false){
+ const reset=ignoreRecalibration?null:recalibratedDay(date);
  if(reset){const task=reset.tasks.find(t=>t.category==='leetcode'&&!t.optional);const p=problems.find(p=>Number(p.id)===task?.problemId);return p&&!p.prior&&!records[p.id]?.history?.length&&!excludeIds.map(Number).includes(Number(p.id))?p:null;}
  const current=FOUNDATION.find(([start,end])=>date>=start&&date<=end)||FOUNDATION.at(-1);
  const excluded=new Set(excludeIds.map(Number));

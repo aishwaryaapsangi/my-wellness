@@ -2,7 +2,7 @@
 // Progress and future recall dates can change without replacing today's work.
 import {getDailyTasks,sprintForDate} from './sweIntegratedPlan.js';
 import {buildDec24Resume,recalibratedDay,RESUME_DATE} from './sweRecalibration.js';
-import {selectNewLeetCode} from './sweLeetCodeCurriculum.js';
+import {selectNewLeetCode,isNewProblemEligible} from './sweLeetCodeCurriculum.js';
 import {prioritizeDueProblems} from './sweInterviewPriorities.js';
 import {recalcProblem,leetCodeDueDate} from './leetcodeStudyModel.js';
 import {MICRO_CONCEPTS,microLessonForDate,microDueLessons,microGrade,microLogSelfReview} from './sweMicroConcepts.js';
@@ -37,7 +37,7 @@ function microRecordsBefore(db,date){
 }
 export function savedDailyPlan(db,date){
  const plan=db.dailyPlanSnapshots?.[date];
- return plan&&Array.isArray(plan.tasks)&&Array.isArray(plan.priority)&&(date<RESUME_DATE||plan.version>=2)?plan:null;
+ return plan&&Array.isArray(plan.tasks)&&Array.isArray(plan.priority)&&(date<RESUME_DATE||plan.version>=3)?plan:null;
 }
 export function preserveDailyPlan(db,date,plan){
  if(savedDailyPlan(db,date))return db;
@@ -53,31 +53,52 @@ export function getChecklistTasks(plan,light=false){
  const chosen=plan.tasks.find(t=>!t.optional&&t.category==='leetcode')||plan.tasks.find(t=>!t.optional&&['dsa','review'].includes(t.category))||plan.tasks.find(t=>!t.optional);
  return plan.tasks.map(t=>({...t,optional:t.optional||t.id!==chosen?.id,minutes:t.id===chosen?.id?Math.min(t.minutes,15):t.minutes}));
 }
-// A recall uses the same single question slot as a new attempt. Never refill it.
-export function singleQuestionPlan(plan,db,date,due=[]){
+// A fixed first-attempt slot and a fixed active-recall slot; neither refills.
+export function twoQuestionPlan(plan,db,date,due=[],allProblems=[],resumePlan=buildDec24Resume(db.resumeDec24Checks||db.planChecks||{})){
  if(date<RESUME_DATE)return plan;
- const tasks=plan.tasks;
+ const tasks=plan.tasks,prior=recordsBeforeStudyDay(db.problems||{},date);
  const candidates=tasks.filter(t=>t.category==='leetcode'&&t.problemId!=null);
  const rested=tasks.some(t=>t.type==='holiday'||t.id===date+':resume-rest')||new Date(date+'T12:00:00Z').getUTCDay()===0;
- const dueCard=p=>({id:date+':leet-due-'+p.id,type:'leet-due',problemId:p.id,category:'leetcode',minutes:25,label:'LeetCode #'+p.id+' '+p.title,detail:'Recall from memory; log your actual grade in the Dojo. This is the only question assigned to this day.',optional:false});
- let chosen=null;
- if(date===RESUME_DATE){
-  chosen={...dueCard({id:27,title:'Remove Element'}),...(candidates.find(t=>String(t.problemId)==='27')||{}),optional:false,reportedDone:true};
- }else if(!rested){
-  chosen=candidates.find(t=>isDailyTaskDone(t,db,date))||candidates.find(t=>!t.optional&&t.type!=='leet-due')||candidates.find(t=>!t.optional)||candidates[0]|| (due[0]?dueCard(due[0]):null);
+ const dayDiff=(d)=>Math.round((Date.parse(date+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/86400000);
+ const problemFor=id=>allProblems.find(p=>String(p.id)===String(id));
+ const recentCheck=id=>(Number(id)===27&&date>RESUME_DATE&&dayDiff(RESUME_DATE)<5)||Object.entries(db.dailyPlanSnapshots||{}).some(([d,p])=>dayDiff(d)>0&&dayDiff(d)<5&&p.tasks?.some(t=>String(t.problemId)===String(id)&&isDailyTaskDone(t,db,d)));
+ const known=t=>t.type==='leet-due'||t.slot==='recall'||/^Re-(solve|attempt)/i.test(t.label)||problemFor(t.problemId)?.prior||prior[t.problemId]?.history?.length||prior[t.problemId]?.lastReviewed;
+ const eligible=p=>p&&isNewProblemEligible(p,date,prior);
+ const recallCard=p=>({id:date+':leet-due-'+p.id,type:'leet-due',problemId:p.id,category:'leetcode',minutes:20,label:'Active recall · LeetCode #'+p.id+' '+p.title,detail:'Recall from memory in a blank editor. Log the actual grade and effort in the Dojo; this recall does not get replaced when finished.',optional:false,slot:'recall'});
+ const newCard=p=>({id:date+':fresh-leetcode',type:'fresh-leetcode',problemId:p.id,category:'leetcode',minutes:25,label:'New · LeetCode #'+p.id+' '+p.title,detail:'First independent attempt. Trace, test edge cases and record your actual grade in Dojo. No second new problem today.',optional:false,slot:'new'});
+ let recall=null,fresh=null;
+ if(!rested){
+  if(date===RESUME_DATE){
+   recall={...recallCard({id:27,title:'Remove Element'}),...(candidates.find(t=>Number(t.problemId)===27)||{}),slot:'recall',optional:false,reportedDone:true};
+  }else{
+   const existing=candidates.find(t=>known(t)&&isDailyTaskDone(t,db,date));
+   const dueProblem=due.find(p=>!recentCheck(p.id));
+   const planned=candidates.find(t=>known(t)&&!recentCheck(t.problemId)&&!prior[t.problemId]?.history?.length&&!prior[t.problemId]?.lastReviewed);
+   const unlogged=allProblems.find(p=>p.prior&&!recentCheck(p.id)&&!prior[p.id]?.history?.length&&!prior[p.id]?.lastReviewed);
+   recall=existing|| (dueProblem?(candidates.find(t=>String(t.problemId)===String(dueProblem.id))||recallCard(dueProblem)):planned|| (unlogged?recallCard(unlogged):null));
+   if(recall)recall={...recall,slot:'recall',optional:false,minutes:Math.min(20,recall.minutes),label:recall.type==='leet-due'?recall.label:'Active recall · '+recall.label};
+  }
+  const different=id=>String(id)!==String(recall?.problemId);
+  // Preserve a previously assigned first attempt or an actual same-day solve.
+  const savedNew=candidates.find(t=>different(t.problemId)&&!known(t)&&isDailyTaskDone(t,db,date))||candidates.find(t=>different(t.problemId)&&!known(t)&&eligible(problemFor(t.problemId)));
+  const solvedNew=allProblems.find(p=>different(p.id)&&eligible(p)&&db.problems?.[p.id]?.history?.some(h=>h.date===date));
+  // Use the next scheduled eligible new problem from the resumed curriculum,
+  // then the gated foundational selector. Prior topics are not called new.
+  const upcoming=Object.entries(resumePlan.days||{}).filter(([d])=>d>=date).flatMap(([,d])=>d.tasks).filter(t=>t.category==='leetcode'&&!t.optional).map(t=>problemFor(t.problemId)).find(p=>eligible(p)&&different(p.id));
+  const fallback=solvedNew||upcoming||selectNewLeetCode(date,allProblems,prior,recall?[recall.problemId]:[],true);
+  fresh=savedNew?{...savedNew,slot:'new',optional:false,minutes:Math.min(25,savedNew.minutes),label:savedNew.type==='fresh-leetcode'?savedNew.label:'New · '+savedNew.label}:fallback?newCard(fallback):null;
  }
  const result=[];let placed=false,conceptRecall=false,optionalTech=false;
  for(const task of tasks){
   if(task.category==='leetcode'){
-   if(chosen&&!placed){result.push(chosen);placed=true;}
+   if(!placed){if(recall)result.push(recall);if(fresh)result.push(fresh);placed=true;}
    continue;
   }
-  // No extra question hidden inside a concept or recall card.
   let next=task;
   if(task.problemId!=null)next={...next,problemId:undefined};
   if(task.type==='recall'&&task.detail?.includes('Optional LeetCode:'))next={...next,detail:task.detail.split('Optional LeetCode:')[0].trim()};
   if(task.type==='micro-review'){
-   if(chosen||conceptRecall)continue;
+   if(recall||conceptRecall)continue;
    conceptRecall=true;
   }
   if(date===RESUME_DATE&&task.type==='recall')continue;
@@ -87,15 +108,14 @@ export function singleQuestionPlan(plan,db,date,due=[]){
   }
   result.push(next);
  }
- if(chosen&&!placed)result.unshift(chosen);
- const isRecall=chosen&&(date===RESUME_DATE||chosen.type==='leet-due'||plan.priority.some(p=>String(p.problemId)===String(chosen.problemId))||/^Re-(solve|attempt)/i.test(chosen.label));
- const priority=isRecall?[{problemId:chosen.problemId,title:due.find(p=>String(p.id)===String(chosen.problemId))?.title||plan.priority.find(p=>String(p.problemId)===String(chosen.problemId))?.title||(date===RESUME_DATE?'Remove Element':chosen.label),taskId:chosen.id,dueDate:leetCodeDueDate(recordsBeforeStudyDay(db.problems||{},date)[chosen.problemId])||null}]:[];
- return {...plan,version:2,tasks:result,priority};
+ if(!placed)result.unshift(...[recall,fresh].filter(Boolean));
+ const priority=recall?[{problemId:recall.problemId,title:problemFor(recall.problemId)?.title||plan.priority.find(p=>String(p.problemId)===String(recall.problemId))?.title||(date===RESUME_DATE?'Remove Element':recall.label),taskId:recall.id,dueDate:leetCodeDueDate(prior[recall.problemId])||null}]:[];
+ return {...plan,version:3,tasks:result,priority};
 }
 export function buildStudyDayPlan({date,db,allProblems,sectionSkills=[],resumePlan=buildDec24Resume(db.resumeDec24Checks||db.planChecks||{})}){
  const saved=savedDailyPlan(db,date);if(saved)return saved;
  const legacy=db.dailyPlanSnapshots?.[date];
- if(legacy&&Array.isArray(legacy.tasks)&&Array.isArray(legacy.priority))return singleQuestionPlan(legacy,db,date,prioritizeDueProblems(allProblems,recordsBeforeStudyDay(db.problems||{},date),date));
+ if(legacy&&Array.isArray(legacy.tasks)&&Array.isArray(legacy.priority))return twoQuestionPlan(legacy,db,date,prioritizeDueProblems(allProblems,recordsBeforeStudyDay(db.problems||{},date),date),allProblems,resumePlan);
  const sunday=new Date(date+'T12:00:00Z').getUTCDay()===0;
  const moved=resumePlan.history[date];
  const reset=resumePlan.days[date]||moved||recalibratedDay(date);
@@ -131,5 +151,5 @@ export function buildStudyDayPlan({date,db,allProblems,sectionSkills=[],resumePl
   const lessons=unique([...make(MICRO_CONCEPTS,microDueLessons(asOf,date)),...make(ENGINEERING_MICROS,engineeringDueLessons(asOf,date))],l=>l.id);
   for(const l of lessons)tasks.push({id:date+':micro-review-'+l.id,type:'micro-review',microId:l.id,category:'review',minutes:8,label:'↻ Review '+l.title,detail:(l.family||'DSA')+' · Self-review only; tick when done.',optional:false});
  }
- return singleQuestionPlan({version:1,date,tasks:unique(tasks,t=>t.id),priority},db,date,due);
+ return twoQuestionPlan({version:1,date,tasks:unique(tasks,t=>t.id),priority},db,date,due,allProblems,resumePlan);
 }

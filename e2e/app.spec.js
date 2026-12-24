@@ -258,7 +258,7 @@ test('daily checklist keeps Remove Element after checking, recording recall, and
  const task=page.locator('.sip-task').filter({hasText:'LeetCode #27 Remove Element'});
  await expect(task).toBeVisible();
  await expect(task.locator('input[type=checkbox]')).toBeChecked();
- await expect(page.locator('.sip-task').filter({has:page.getByRole('button',{name:/Open problem #/})})).toHaveCount(1);
+ await expect(page.locator('.sip-task').filter({has:page.getByRole('button',{name:/Open problem #/})})).toHaveCount(2);
  const labels=await page.locator('.sip-task-detail strong').allTextContents();
  await task.locator('input[type=checkbox]').check();
  await expect(task.locator('input[type=checkbox]')).toBeChecked();
