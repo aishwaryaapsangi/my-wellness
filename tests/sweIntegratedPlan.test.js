@@ -115,3 +115,28 @@ test('Google role information remains a dated snapshot rather than a promised ap
 });
 
 test('Dec 20 recalibration protects Christmas and brings DSA back gradually',()=>{const monday=getDailyTasks('2026-12-21',{newProblem:{id:200,title:'Number of Islands'}});assert.ok(monday.some(t=>t.category==='project'));assert.ok(monday.some(t=>t.problemId===1389));assert.ok(monday.some(t=>/HashSet/.test(t.label)));assert.ok(!monday.some(t=>t.problemId===200));assert.ok(getDailyTasks('2026-12-22').some(t=>t.problemId===217));assert.ok(getDailyTasks('2026-12-23').some(t=>t.problemId===1));assert.ok(getDailyTasks('2026-12-25').every(t=>t.optional));assert.ok(getDailyTasks('2026-12-29').some(t=>t.problemId===54));assert.ok(getDailyTasks('2027-01-02').some(t=>t.problemId===49));assert.match(sprintForDate('2026-12-21').dsa,/HashSet/);assert.ok(getDailyTasks('2026-12-21',{light:true}).reduce((n,t)=>n+t.minutes,0)<=25);});
+
+
+test('Dec 24 comeback uses saved prior checklist and does not move completed items',async()=>{
+ const {buildDec24Resume,resumeBaseline,resumedTasks}=await import('../src/sweRecalibration.js');
+ const original=getDailyTasks('2026-12-21');
+ const done=original.find(t=>t.problemId===1389);
+ const saved={ [done.id]:true,'2026-12-19:recall':true,'2026-12-24:resume-screenscore':true };
+ const baseline=resumeBaseline(saved),plan=buildDec24Resume(baseline);
+ assert.equal(plan.lastChecked,'2026-12-21');
+ assert.ok(!Object.values(plan.days).flatMap(d=>d.tasks).some(t=>t.sourceDate==='2026-12-21'&&t.problemId===1389));
+ assert.ok(plan.days['2026-12-24'].tasks.some(t=>t.label.includes('ScreenScore')));
+ assert.ok(plan.days['2026-12-25'].tasks.every(t=>t.optional));
+ assert.ok(Object.values(plan.days).every(d=>d.tasks.filter(t=>t.category==='leetcode'&&!t.optional).length<=1));
+ assert.ok(Object.values(plan.days).flatMap(d=>d.tasks).filter(t=>t.label.startsWith('Optional Java')).every(t=>t.optional&&t.minutes<=12));
+ assert.deepEqual(buildDec24Resume({...baseline,'2026-12-24:resume-screenscore':true}),plan);
+ const today=getDailyTasks('2026-12-24',{resumePlan:plan});
+ assert.deepEqual(today,plan.days['2026-12-24'].tasks);
+ assert.ok(resumedTasks(plan,'2026-12-24',true).filter(t=>!t.optional).reduce((s,t)=>s+t.minutes,0)<=15);
+ const blank=buildDec24Resume({});
+ assert.ok(blank.days['2026-12-24'].tasks.some(t=>t.problemId===1389));
+ assert.equal(blank.lastChecked,null);
+ assert.ok(blank.days['2026-12-24'].tasks.filter(t=>!t.optional).reduce((s,t)=>s+t.minutes,0)<=55);
+ assert.ok(Object.values(blank.days).flatMap(d=>d.tasks).some(t=>t.problemId===217));
+ assert.ok(Object.values(blank.days).flatMap(d=>d.tasks).some(t=>t.problemId===1));
+});

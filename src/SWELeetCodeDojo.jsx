@@ -6,6 +6,7 @@ import {CalendarDays,Check,ChevronDown,ChevronRight,ClipboardCheck,Code2,Externa
 import {dateKey} from './sweStudyLogic.js';
 import {sprintForDate,sprintDates,getDailyTasks} from './sweIntegratedPlan.js';
 import {selectNewLeetCode} from './sweLeetCodeCurriculum.js';
+import {buildDec24Resume} from './sweRecalibration.js';
 import {isLeetCodeDue,leetCodeDueDate} from './leetcodeStudyModel.js';
 import {priorityForProblem,INTERVIEW_PRIORITIES} from './sweInterviewPriorities.js';
 import {ALL_CONCEPTS,CONCEPT_GROUPS,DIFFICULTIES,problemRecallGap,attempted,conceptsForProblem,logProblemAttempt,editProblemAttempt,deleteProblemAttempt,filterLeetCodeProblems,recalcProblem,validStudyDate} from './leetcodeStudyModel.js';
@@ -53,7 +54,12 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
  const [historyExpanded,setHistoryExpanded]=useState(false);
  const [sort,setSort]=useState('priority');
  const currentSprint=sprintForDate(today);
- const firstAttempts=[...new Set(sprintDates(currentSprint).map(day=>selectNewLeetCode(day,allProblems,db.problems||{})?.id).filter(Boolean))].filter(id=>!attempted(db.problems?.[id]));
+ const resumePlan=useMemo(()=>buildDec24Resume(db.resumeDec24Checks||db.planChecks||{}),[db.resumeDec24Checks,db.planChecks]);
+ const firstAttempts=[...new Set(sprintDates(currentSprint).flatMap(day=>{
+  if(resumePlan.days[day])return resumePlan.days[day].tasks.filter(t=>t.problemId&&!t.optional).map(t=>t.problemId);
+  if(day<resumePlan.start&&today>=resumePlan.start)return [];
+  return [selectNewLeetCode(day,allProblems,db.problems||{})?.id];
+ }).filter(Boolean))].filter(id=>!attempted(db.problems?.[id]));
  const records=db.problems||{};
  const filtered=useMemo(()=>filterLeetCodeProblems(allProblems,records,{search,phase,status,concept,difficulty,language,today,firstAttempts}),[allProblems,records,search,phase,status,concept,difficulty,language,today,firstAttempts.join(',')]);
  const ordered=useMemo(()=>{

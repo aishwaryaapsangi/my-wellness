@@ -64,3 +64,69 @@ export function recalibratedWeek(monday){
  const w=weeks.find(x=>x.from===monday);
  return w?{dsa:w.dsa,engineering:w.engineering,engineeringExercise:'Implement and test one small example.',project:w.project,career:'Review actual role-fit gaps and evidence.',problemIds:w.ids}:null;
 }
+
+
+// Dec 24 comeback: the actual checkmarks live in the browser. Snapshot only the
+// pre-restart checks, so ticking a moved item never reshuffles later dates.
+export const RESUME_DATE='2026-12-24';
+const addDays=(date,n)=>new Date(time(date)+n*86400000).toISOString().slice(0,10);
+export function resumeBaseline(checks={}){
+ return Object.fromEntries(Object.entries(checks).filter(([id,done])=>done===true&&/^\d{4}-\d{2}-\d{2}:/.test(id)&&id.slice(0,10)<RESUME_DATE));
+}
+const resumeProject=(date,optional=false)=>({
+ id:date+':resume-screenscore',type:'personal-project',category:'project',label:'ScreenScore · personal project',
+ detail:'Continue your current TypeScript/API chapter (URLSearchParams and requests), implement or test one tiny change, and note the next step. Continue from your real progress, not a new tutorial.',
+ minutes:date<'2026-12-28'?20:25,optional
+});
+const recovery=(date)=>({title:'Rest / gentle reset',tasks:[
+ {id:date+':resume-rest',type:'recall',category:'review',label:'Optional · 5-minute concept recall',detail:'Recall one familiar concept from memory. Enjoy the holiday or Sunday; no new required work.',minutes:5,optional:true}
+]});
+// Move original lesson groups in order, retaining their original source dates and
+// practice metadata. A completed original checklist item is never re-assigned.
+export function buildDec24Resume(baseline={}){
+ const checks=resumeBaseline(baseline);
+ const lastChecked=Object.keys(checks).map(id=>id.slice(0,10)).sort().at(-1)||null;
+ const groups=[];
+ const first=['2026-12-20','2026-12-21'];
+ const combine=first.flatMap(d=>(recalibratedTasks(d,false)||[]).filter(t=>!checks[t.id]));
+ let carry=combine;
+ if(carry.some(t=>t.category==='leetcode'||t.category==='dsa')){groups.push({title:'Ease back in · ArrayList + HashSet',tasks:carry});carry=[];}
+ for(let src='2026-12-22';src<='2027-01-31';src=addDays(src,1)){
+  const d=recalibratedDay(src),tasks=recalibratedTasks(src,false);
+  if(!d||!tasks||tasks.every(t=>t.type==='holiday'))continue;
+  const pending=src<RESUME_DATE?tasks.filter(t=>!checks[t.id]):tasks;
+  if(pending.length){groups.push({title:d.title,tasks:[...carry,...pending]});carry=[];}
+ }
+ const result={};let date=RESUME_DATE;
+ const blocked=d=>d==='2026-12-25'||d==='2027-01-01'||new Date(time(d)).getUTCDay()===0;
+ for(const group of groups){
+  while(blocked(date)){result[date]=recovery(date);date=addDays(date,1);}
+  const tasks=group.tasks.map(t=>{
+   const sourceDate=t.id.slice(0,10),moved=sourceDate!==date;
+   const id=moved?date+':resume-'+t.id:t.id;
+   const next={...t,id,sourceDate};
+   if(t.category==='project'||t.category==='java'||t.category==='engineering'){
+    return {...next,label:'Optional Java / engineering · '+t.label,minutes:Math.min(12,t.minutes),optional:true,detail:t.detail+' Work on just one small step; ScreenScore is the main project block.'};
+   }
+   if(t.category==='career')return {...next,minutes:10,optional:true};
+   return {...next,minutes:Math.min(t.minutes,t.category==='leetcode'?25:8),detail:t.detail+(moved&&sourceDate<RESUME_DATE?' (Rolled forward from '+sourceDate+'.)':'')};
+  });
+  // Keep a single essential LeetCode problem per day; older recall and previews
+  // are optional, especially on the Christmas comeback.
+  let foundLC=false;
+  for(const t of tasks){if(t.category==='leetcode'&&!t.optional){if(foundLC)t.optional=true;foundLC=true;}}
+  if(foundLC)for(const t of tasks){if(t.category==='review')t.optional=true;}
+  tasks.push(resumeProject(date));
+  if(new Date(time(date)).getUTCDay()===3)tasks.push({id:date+':resume-ai',type:'ai-review',category:'engineering',label:'Optional AI / Java study touchpoint',detail:'Spend up to 10 minutes on one concept or one practical experiment only if energy allows.',minutes:10,optional:true});
+  result[date]={title:group.title,tasks};
+  date=addDays(date,1);
+ }
+ return {days:result,lastChecked,start:RESUME_DATE,end:addDays(date,-1)};
+}
+export function resumedTasks(plan,date,light=false){
+ const day=plan?.days?.[date];if(!day)return null;
+ if(!light)return day.tasks;
+ // Light mode keeps one useful coding touchpoint, with personal project optional.
+ const chosen=day.tasks.find(t=>!t.optional&&t.category==='leetcode')||day.tasks.find(t=>!t.optional&&t.category==='dsa')||day.tasks.find(t=>!t.optional);
+ return day.tasks.map(t=>({...t,optional:t.optional||t.id!==chosen?.id,minutes:t.id===chosen?.id?Math.min(t.minutes,15):t.minutes}));
+}

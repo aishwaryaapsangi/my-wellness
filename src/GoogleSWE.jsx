@@ -14,6 +14,7 @@ import SWEMicroLab from './SWEMicroLab.jsx';
 import {EXTRA_QUESTIONS} from './sweQuestionBank.js';
 import {GOOGLE_TOP_50_PROBLEMS,selectNewLeetCode} from './sweLeetCodeCurriculum.js';
 import {isLeetCodeDue,leetCodeDueDate} from './leetcodeStudyModel.js';
+import {resumeBaseline,buildDec24Resume} from './sweRecalibration.js';
 
 const STORAGE='bloom-google-swe-prep-v1';
 const REVIEWS=['red','yellow','green','mock'];
@@ -26,9 +27,10 @@ const INITIAL=()=>({
  version:1,problems:{},skills:{},microRecords:{},customProblems:[],roadmapDone:{},projectDone:{},readinessDone:{},
  sessions:[],stories:[],targetDate:'2027-05-31',weeklyGoalMinutes:420,focusNote:'',studyNotes:'',preferredLanguage:'Java'
 });
+function withResumeBaseline(data){return Object.prototype.hasOwnProperty.call(data,'resumeDec24Checks')?data:{...data,resumeDec24Checks:resumeBaseline(data.planChecks||{})};}
 function load(){
- try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved?.version===1)return {...INITIAL(),...saved}}catch{}
- return INITIAL();
+ try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved?.version===1)return withResumeBaseline({...INITIAL(),...saved})}catch{}
+ return withResumeBaseline(INITIAL());
 }
 function Pill({children,tone=''}){return <span className={'swe-pill '+tone}>{children}</span>}
 function BarLine({value,max=100}){const fraction=max?Math.max(0,Math.min(100,value/max*100)):0;return <span className="swe-bar-track"><span style={{width:fraction+'%'}}/></span>}
@@ -127,10 +129,11 @@ export default function GoogleSWE(){
     const val=JSON.parse(await file.text());
     if(val.version!==1||typeof val.problems!=='object'||typeof val.skills!=='object'||!Array.isArray(val.sessions))throw Error('Unrecognized study backup.');
     if(!window.confirm('Replace this browser’s SWE progress with the imported file?'))return;
-    setDb({...INITIAL(),...val});setNotice('Your backup has been restored.');
+    setDb(withResumeBaseline({...INITIAL(),...val}));setNotice('Your backup has been restored.');
    }catch(e){setNotice('Import failed: '+e.message)}
  }
- const reviewSuggestion=selectNewLeetCode(today,allProblems,db.problems)||dueProblems[0]||allProblems[0];
+ const resumedSuggestion=buildDec24Resume(db.resumeDec24Checks||db.planChecks||{}).days[today]?.tasks.find(t=>t.problemId&&!t.optional)?.problemId;
+ const reviewSuggestion=allProblems.find(p=>p.id===resumedSuggestion)||selectNewLeetCode(today,allProblems,db.problems)||dueProblems[0]||allProblems[0];
  const setProblemNote=()=>{if(!currentlySelected)return;update(old=>({problems:{...old.problems,[currentlySelected.id]:{...(old.problems[currentlySelected.id]||{}),notes:noteDraft.slice(0,2000)}}}));setSavedNoteId(String(currentlySelected.id));setNotice('Your reflection has been saved locally.')};
  const activeSectionProgress=sectionCompletion(chosenSection,db);
  const daysToTarget=daysUntil(db.targetDate,today);
@@ -173,7 +176,7 @@ export default function GoogleSWE(){
   {showSettings&&<div className="swe-paper swe-settings">
    {title('Make the plan yours','Dates and progress are editable. Records stay in this browser; backups stay with you.')}
    <div className="swe-setting-grid"><label>Readiness target date<input className="swe-field" type="date" value={db.targetDate} onChange={e=>update({targetDate:e.target.value})}/></label><label>Weekly study goal (minutes)<input className="swe-field" type="number" min="30" max="2100" value={db.weeklyGoalMinutes} onChange={e=>update({weeklyGoalMinutes:Math.max(30,Number(e.target.value)||30)})}/></label></div>
-   <div className="swe-actions"><button className="swe-button" onClick={exportFile}><Download size={15}/> Export study backup</button><label className="swe-button swe-outline"><Upload size={15}/> Restore backup<input ref={fileRef} type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importFile(f);e.target.value=''}}/></label><button className="swe-button swe-danger" onClick={()=>{if(window.confirm('Clear only the SWE prep progress on this browser?')){setDb(INITIAL());setNotice('SWE progress reset. Your wellness and Money Garden data are unchanged.')}}}><Trash2 size={14}/> Reset SWE progress</button></div>
+   <div className="swe-actions"><button className="swe-button" onClick={exportFile}><Download size={15}/> Export study backup</button><label className="swe-button swe-outline"><Upload size={15}/> Restore backup<input ref={fileRef} type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importFile(f);e.target.value=''}}/></label><button className="swe-button swe-danger" onClick={()=>{if(window.confirm('Clear only the SWE prep progress on this browser?')){setDb(withResumeBaseline(INITIAL()));setNotice('SWE progress reset. Your wellness and Money Garden data are unchanged.')}}}><Trash2 size={14}/> Reset SWE progress</button></div>
    <p className="swe-muted">This is separate from the wellness checkboxes and Money Garden. No LeetCode account integration or hidden Google hiring score is implied. Do not paste proprietary employer code or interview NDA information into this public website.</p>
   </div>}
   {(tab==='plan'||tab==='journey')&&<SWEIntegratedPlanner
