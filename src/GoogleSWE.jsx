@@ -15,6 +15,7 @@ import {EXTRA_QUESTIONS} from './sweQuestionBank.js';
 import {GOOGLE_TOP_50_PROBLEMS,selectNewLeetCode} from './sweLeetCodeCurriculum.js';
 import {isLeetCodeDue,leetCodeDueDate} from './leetcodeStudyModel.js';
 import {resumeBaseline,buildDec24Resume} from './sweRecalibration.js';
+import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,isDailyTaskDone} from './sweDailyChecklist.js';
 
 const STORAGE='bloom-google-swe-prep-v1';
 const REVIEWS=['red','yellow','green','mock'];
@@ -70,6 +71,9 @@ export default function GoogleSWE(){
    for(const p of db.customProblems||[])map.set(String(p.id),{...p,phase:p.phase||'PRIOR',page:0,prior:false});
    return [...map.values()];
  },[db.customProblems]);
+ const savedToday=savedDailyPlan(db,today);
+ const todayPlan=useMemo(()=>savedToday||buildStudyDayPlan({date:today,db,allProblems,sectionSkills:SECTIONS.flatMap(s=>s.skills.map(x=>({...x,section:s.title,page:s.page})))}),[savedToday,today,db,allProblems]);
+ useEffect(()=>{if(!savedToday)setDb(old=>preserveDailyPlan(old,today,todayPlan));},[today,savedToday]);
  const pRecords=Object.values(db.problems),sRecords=Object.values(db.skills);
  const dueProblems=allProblems.filter(p=>isLeetCodeDue(db.problems[p.id],today)).sort((a,b)=>String(leetCodeDueDate(db.problems[a.id])).localeCompare(String(leetCodeDueDate(db.problems[b.id]))));
  const dueSkills=SECTIONS.flatMap(s=>s.skills.map(sk=>({...sk,section:s.title,page:s.page,sectionId:s.id}))).filter(sk=>reviewDue(db.skills[sk.id],today));
@@ -132,8 +136,9 @@ export default function GoogleSWE(){
     setDb(withResumeBaseline({...INITIAL(),...val}));setNotice('Your backup has been restored.');
    }catch(e){setNotice('Import failed: '+e.message)}
  }
- const resumedSuggestion=buildDec24Resume(db.resumeDec24Checks||db.planChecks||{}).days[today]?.tasks.find(t=>t.problemId&&!t.optional)?.problemId;
- const reviewSuggestion=allProblems.find(p=>p.id===resumedSuggestion)||selectNewLeetCode(today,allProblems,db.problems)||dueProblems[0]||allProblems[0];
+ const reviewTask=todayPlan.tasks.find(t=>t.id===todayPlan.priority[0]?.taskId)||todayPlan.tasks.find(t=>t.category==='leetcode'&&t.problemId&&!t.optional);
+ const reviewSuggestion=allProblems.find(p=>String(p.id)===String(reviewTask?.problemId));
+ const reviewFinished=reviewTask&&isDailyTaskDone(reviewTask,db,today);
  const setProblemNote=()=>{if(!currentlySelected)return;update(old=>({problems:{...old.problems,[currentlySelected.id]:{...(old.problems[currentlySelected.id]||{}),notes:noteDraft.slice(0,2000)}}}));setSavedNoteId(String(currentlySelected.id));setNotice('Your reflection has been saved locally.')};
  const activeSectionProgress=sectionCompletion(chosenSection,db);
  const daysToTarget=daysUntil(db.targetDate,today);
@@ -197,7 +202,7 @@ export default function GoogleSWE(){
    <div className="swe-dual">
     <article className="swe-paper swe-todays-plan">{title('Your next three moves','Do the due review first. Then learn something small and apply it.')}
      <div className="swe-next-tasks">
-      <button onClick={()=>{setTab('leetcode');setProblemFilter('due');setSelectedProblemId(dueProblems[0]?.id||reviewSuggestion?.id)}}><span className="swe-task-icon">01</span><div><strong>{dueProblems.length?'Recall '+dueProblems[0].title:'Re-test '+(reviewSuggestion?.title||'an array Easy')}</strong><small>{dueProblems.length?'Review due since '+db.problems[dueProblems[0].id]?.dueDate:'Begin with an independent baseline, no solution tab.'}</small></div><ChevronRight size={15}/></button>
+      <button onClick={()=>{if(reviewSuggestion){setTab('leetcode');setProblemFilter('due');setSelectedProblemId(reviewSuggestion.id)}else{setPlanDay(today);setTab('plan')}}}><span className="swe-task-icon">01</span><div><strong>{reviewSuggestion?(reviewFinished?'Completed · ':'Today’s assignment · ')+reviewSuggestion.title:'No LeetCode assigned today'}</strong><small>{reviewFinished?'Saved for today. Your next recall is separate.':reviewSuggestion?'Fixed daily checklist · log your actual attempt.':'Open today’s plan for the remaining tasks.'}</small></div><ChevronRight size={15}/></button>
       <button onClick={()=>{setTab('skills');setSkillGroup('Java fundamentals');setSectionId('section-17')}}><span className="swe-task-icon">02</span><div><strong>Java arrays · trace + syntax</strong><small>Explore the smallest unmastered micro-checklist item.</small></div><ChevronRight size={15}/></button>
       <button onClick={()=>setTab('engineering')}><span className="swe-task-icon">03</span><div><strong>Engineer for 15 minutes</strong><small>Read a Java/Spring, SQL, web or debugging micro-skill.</small></div><ChevronRight size={15}/></button>
      </div><div className="swe-habit-note"><Heart size={16}/> Office-heavy day? A 10-minute recall still counts. Protect your sleep and gym routine.</div>

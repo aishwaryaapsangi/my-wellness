@@ -242,3 +242,33 @@ test('Bloom fitness reset and private food journal persist through reload',async
  await expect(page.getByRole('heading',{name:'Smoothie'})).toBeVisible();
  expect(errors).toEqual([]);
 });
+
+
+test('daily checklist keeps Remove Element after checking, recording recall, and reopening',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
+ await page.addInitScript(()=>{
+  if(localStorage.getItem('bloom-google-swe-prep-v1'))return;
+  const problems={};
+  for(const [id,grade,effort] of [[27,'red','struggled'],[283,'yellow','normal'],[66,'yellow','normal'],[217,'yellow','normal']]){
+   problems[id]={grade,lastReviewed:'2026-12-10',dueDate:'2026-12-17',history:[{id:'old-'+id,date:'2026-12-10',grade,effort,code:'',notes:''}]};
+  }
+  localStorage.setItem('bloom-google-swe-prep-v1',JSON.stringify({version:1,problems,planChecks:{},resumeDec24Checks:{}}));
+ });
+ await page.goto('/my-wellness/#google-swe',{waitUntil:'domcontentloaded'});
+ const task=page.locator('.sip-task').filter({hasText:'LeetCode #27 Remove Element'});
+ await expect(task).toBeVisible();
+ const labels=await page.locator('.sip-task-detail strong').allTextContents();
+ await task.locator('input[type=checkbox]').check();
+ await expect(task.locator('input[type=checkbox]')).toBeChecked();
+ expect(await page.locator('.sip-task-detail strong').allTextContents()).toEqual(labels);
+ await task.getByRole('button',{name:'Open problem #27'}).click();
+ await expect(page.locator('.sld-rating.green')).toBeVisible();
+ await page.locator('.sld-rating.green').click();
+ await page.locator('.swe-tabs').getByRole('button',{name:'Day-by-day plan',exact:true}).click();
+ await expect(task.locator('input[type=checkbox]')).toBeChecked();
+ expect(await page.locator('.sip-task-detail strong').allTextContents()).toEqual(labels);
+ await page.reload();
+ await expect(task.locator('input[type=checkbox]')).toBeChecked();
+ expect(await page.locator('.sip-task-detail strong').allTextContents()).toEqual(labels);
+ await expect(page.locator('.sip-review-link').filter({hasText:'#27 Remove Element'})).toContainText('Completed for this day');
+});

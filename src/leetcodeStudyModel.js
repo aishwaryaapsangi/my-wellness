@@ -125,8 +125,9 @@ export function editProblemAttempt(record={},attemptId,patch={}){
 export function deleteProblemAttempt(record={},attemptId){
  return recalcProblem({...record,history:normalizedHistory(record.history).filter(x=>x.id!==attemptId)});
 }
-export function filterLeetCodeProblems(list,records,{search='',phase='all',status='all',concept='all',difficulty='all',language='all',today='',firstAttempts=[]}={}){
+export function filterLeetCodeProblems(list,records,{search='',phase='all',status='all',concept='all',difficulty='all',language='all',today='',firstAttempts=[],assignedIds}={}){
  const first=new Set(firstAttempts.map(Number));
+ const assigned=Array.isArray(assignedIds)?new Set(assignedIds.map(Number)):null;
  const q=search.toLowerCase().trim();
  return list.filter(p=>{
   const r=records?.[p.id]||{},has=attempted(r),grade=has?r.grade:'new';
@@ -134,7 +135,8 @@ export function filterLeetCodeProblems(list,records,{search='',phase='all',statu
   const inStatus=status==='all'||
    (status==='prior'&&has)||
    (status==='unattempted'&&!has)||
-   (status==='due'&&((has&&isLeetCodeDue(r,today))||(!has&&first.has(Number(p.id)))))||
+   (status==='due'&&(assigned?assigned.has(Number(p.id)):((has&&isLeetCodeDue(r,today))||(!has&&first.has(Number(p.id))))))||
+   (status==='backlog'&&has&&isLeetCodeDue(r,today))||
    (status===grade);
   const level=r.difficulty||p.difficulty||'Unrated';
   const inDifficulty=difficulty==='all'||level===difficulty;

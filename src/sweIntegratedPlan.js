@@ -136,6 +136,7 @@ function withFreshProblem(tasks,date,options){
  return filtered;
 }
 export function getDailyTasks(date,options={}){
+ if(Array.isArray(options.fixedTasks))return options.fixedTasks;
  const resumed=resumedTasks(options.resumePlan,date,options.light);if(resumed)return resumed;
  const recalibrated=recalibratedTasks(date,options.light);if(recalibrated)return recalibrated;
  // Sunday is deliberately a reset day, regardless of phase or sprint.
@@ -185,6 +186,6 @@ export function dueCounts(records,asOf){
 }
 export function planProgress(checks,sprint,lightDays={},dueForDate=()=>({})){
  const days=sprintDates(sprint);let total=0,completed=0;
- for(const date of days){const tasks=getDailyTasks(date,{...dueForDate(date),light:!!lightDays[date]});total+=tasks.filter(t=>!t.optional).length;completed+=tasks.filter(t=>!t.optional&&!!checks[t.id]).length}
+ for(const date of days){const opts=dueForDate(date)||{};const tasks=getDailyTasks(date,{...opts,light:!!lightDays[date]});total+=tasks.filter(t=>!t.optional).length;completed+=tasks.filter(t=>!t.optional&&(opts.isDone?opts.isDone(t,date):!!checks[t.id])).length}
  return {total,completed,pct:total?Math.round(completed/total*100):0};
 }

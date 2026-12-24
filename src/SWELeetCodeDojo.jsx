@@ -7,6 +7,7 @@ import {dateKey} from './sweStudyLogic.js';
 import {sprintForDate,sprintDates,getDailyTasks} from './sweIntegratedPlan.js';
 import {selectNewLeetCode} from './sweLeetCodeCurriculum.js';
 import {buildDec24Resume} from './sweRecalibration.js';
+import {savedDailyPlan,isDailyTaskDone} from './sweDailyChecklist.js';
 import {isLeetCodeDue,leetCodeDueDate} from './leetcodeStudyModel.js';
 import {priorityForProblem,INTERVIEW_PRIORITIES} from './sweInterviewPriorities.js';
 import {ALL_CONCEPTS,CONCEPT_GROUPS,DIFFICULTIES,problemRecallGap,attempted,conceptsForProblem,logProblemAttempt,editProblemAttempt,deleteProblemAttempt,filterLeetCodeProblems,recalcProblem,validStudyDate} from './leetcodeStudyModel.js';
@@ -18,7 +19,7 @@ const GRADES={red:'RED · needed a solution',yellow:'YELLOW · used hints / slow
 const GRADE_DESCRIPTIONS={red:'Stuck / saw solution',yellow:'Hints or slow',green:'Independent solve',mock:'Timed + clear'};
 const LEVELS=[['all','All difficulties'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard'],['Unrated','Not rated']];
 const PHASES=[['all','All curriculum paths'],['F1','F1 · Java & arrays'],['F2','F2 · Strings & hash'],['F3','F3 · Search / stacks'],['F4','F4 · Trees & graphs'],['F5','F5 · DP & greedy'],['PRIOR','Earlier study list'],['SQL','SQL practice pack'],['CUSTOM','My additions']];
-const FILTERS=[['all','All'],['due','Due / first try'],['red','Red'],['yellow','Yellow'],['green','Green'],['mock','Mock'],['prior','Prior attempts'],['unattempted','Not attempted']];
+const FILTERS=[['all','All'],['due','Today’s checklist'],['backlog','Live recall backlog'],['red','Red'],['yellow','Yellow'],['green','Green'],['mock','Mock'],['prior','Prior attempts'],['unattempted','Not attempted']];
 const codeDefaults={basicSetup:{lineNumbers:true,highlightActiveLine:true,foldGutter:true,autocompletion:true,bracketMatching:true},theme:'light',extensions:JAVA_EXT};
 const displayDate=day=>day?new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
 const linkFor=p=>'https://leetcode.com/problems/'+p.title.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'/';
@@ -61,10 +62,14 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
   return [selectNewLeetCode(day,allProblems,db.problems||{})?.id];
  }).filter(Boolean))].filter(id=>!attempted(db.problems?.[id]));
  const records=db.problems||{};
- const filtered=useMemo(()=>filterLeetCodeProblems(allProblems,records,{search,phase,status,concept,difficulty,language,today,firstAttempts}),[allProblems,records,search,phase,status,concept,difficulty,language,today,firstAttempts.join(',')]);
+ const fixedToday=savedDailyPlan(db,today);
+ const assignedIds=fixedToday?[...new Set(fixedToday.tasks.filter(t=>t.category==='leetcode'&&t.problemId).map(t=>Number(t.problemId)))]:undefined;
+ const doneToday=id=>!!fixedToday?.tasks.some(t=>t.category==='leetcode'&&Number(t.problemId)===Number(id)&&isDailyTaskDone(t,db,today));
+ const filtered=useMemo(()=>filterLeetCodeProblems(allProblems,records,{search,phase,status,concept,difficulty,language,today,firstAttempts,assignedIds}),[allProblems,records,search,phase,status,concept,difficulty,language,today,firstAttempts.join(','),assignedIds?.join(',')]);
  const ordered=useMemo(()=>{
   const arr=[...filtered];
-  if(sort==='priority')arr.sort((a,b)=>{
+  if(sort==='priority'&&status==='due'&&assignedIds)arr.sort((a,b)=>assignedIds.indexOf(Number(a.id))-assignedIds.indexOf(Number(b.id)));
+  else if(sort==='priority')arr.sort((a,b)=>{
    const rank=p=>{const r=records[p.id]||{};const due=isLeetCodeDue(r,today);return (due?0:attempted(r)?2:1)+(r.grade==='red'?-0.3:r.grade==='yellow'?-0.1:0)+(priorityForProblem(p,r)==='P0'?0:0.5)};
    return rank(a)-rank(b)||String(leetCodeDueDate(records[a.id])||'9999').localeCompare(String(leetCodeDueDate(records[b.id])||'9999'));
   });
@@ -75,7 +80,7 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
    return aDate.localeCompare(bDate);
   });
   return arr;
- },[filtered,records,sort,today]);
+ },[filtered,records,sort,today,status,assignedIds?.join(',')]);
  const chosen=allProblems.find(p=>String(p.id)===String(activeId))||ordered[0]||null;
  const record=chosen?records[chosen.id]||{}:{};
  const history=recalcProblem(record).history;
@@ -130,7 +135,7 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
    const next=logProblemAttempt(existing,grade,attemptDate,existing.workingCode||'',existing.notes||'',undefined,attemptEffort);
    return {problems:{...(old.problems||{}),[chosen.id]:next}};
   });
-  setStatus(prev=>prev==='unattempted'||prev==='due'?'prior':prev);
+  setStatus(prev=>prev==='unattempted'?'prior':prev);
   setMessage('Attempt recorded for '+displayDate(attemptDate)+'. You can edit its date, grade or notes in the history below. Your code was snapshotted.');
   setHistoryExpanded(true);
  }
@@ -172,14 +177,15 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
     <label>Difficulty<select aria-label="Filter by difficulty" value={difficulty} onChange={e=>chooseFilter(setDifficulty,e.target.value)}>{LEVELS.map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
     <label>Sort<select aria-label="Sort LeetCode problems" value={sort} onChange={e=>setSort(e.target.value)}><option value="priority">Interview priority + due reviews</option><option value="curriculum">Curriculum order</option><option value="last">Latest attempt first</option><option value="due">Next review date</option><option value="id">Problem number</option></select></label>
    </div>
-   {status==='due'&&<p className="sld-filter-explain">Shows scheduled reattempts that are due <strong>plus your 3 first-try suggestions for this week</strong>. Use Not attempted for the complete unattempted library.</p>}
+   {status==='due'&&<p className="sld-filter-explain">Today’s fixed assignments, including completed ones. No new question is inserted after you finish. Extra due problems remain in Live recall backlog.</p>}
+   {status==='backlog'&&<p className="sld-filter-explain">A live list of all currently due reattempts. This queue changes as you record reviews; it is separate from today’s checklist.</p>}
    {status==='prior'&&<p className="sld-filter-explain">Only questions with at least one RED / YELLOW / GREEN / MOCK attempt you actually saved appear here. Your earlier discussed questions aren't automatically marked attempted.</p>}
    <div className="sld-problems">{ordered.map(p=>{
     const r=records[p.id]||{},has=attempted(r),isDue=isLeetCodeDue(r,today);
     const badges=conceptsForProblem(p,r);
     return <button type="button" key={p.id} className={'sld-problem '+(selectedId===p.id?'selected':'')} onClick={()=>choose(p)}>
      <span className="sld-problem-num">#{p.id}</span><span className="sld-problem-details"><strong>{p.title}</strong><small>{badges.slice(0,2).join(' · ')||p.pattern}</small><span>{has?'Last attempt '+displayDate(r.lastReviewed||r.history?.at(-1)?.date):isDue?'Due':'Not attempted'}</span></span>
-     <span className="sld-row-right"><GradePill grade={has?r.grade:null}/><small>{priorityForProblem(p,r)} · {r.difficulty||p.difficulty||'Unrated'} · {p.language||'Java'}</small></span>
+     <span className="sld-row-right"><GradePill grade={has?r.grade:null}/><small>{status==='due'&&doneToday(p.id)?'✓ Completed today · ':''}{priorityForProblem(p,r)} · {r.difficulty||p.difficulty||'Unrated'} · {p.language||'Java'}</small></span>
     </button>;
    })}{!ordered.length&&<div className="sld-no-results"><Filter size={20}/><strong>No problems match</strong><p>Try clearing the concept, difficulty or status filter.</p><button onClick={()=>{setSearch('');setConcept('all');setDifficulty('all');setLanguage('all');setPhase('all');setStatus('all')}}>Clear filters</button></div>}</div>
    <div className="sld-new-problem">
