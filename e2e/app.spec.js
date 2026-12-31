@@ -368,7 +368,7 @@ test('mobile life journal remains usable and phone tilt is optional',async({page
  await expect(page.locator('.lj-jar')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await page.getByRole('button',{name:'Enable phone tilt'}).click();
- await expect(page.getByRole('status')).toContainText('Drag the jar instead');
+ await expect(page.locator('.lj-jar-card').getByRole('status')).toContainText('Drag the jar instead');
  await page.goto('/my-wellness/#wellness',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('button',{name:'Open my books corner'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
@@ -423,7 +423,7 @@ test('custom personal systems count only logged actions, linked memories and med
  await page.reload();
  await expect(page.locator('.bs-system')).toContainText('2 / 3 sessions');
  await page.goto('/my-wellness/#wellness',{waitUntil:'domcontentloaded'});
- await page.getByLabel('Media type').selectOption('podcast');
+ await page.getByLabel('Media type',{exact:true}).selectOption('podcast');
  await page.locator('.lj-book-fields').getByLabel('Title',{exact:true}).fill('A new podcast');
  await page.getByLabel('episodes completed').fill('2');
  await page.getByRole('button',{name:'Save to shelf',exact:true}).click();
