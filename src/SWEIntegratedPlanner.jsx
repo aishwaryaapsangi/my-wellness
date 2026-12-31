@@ -14,6 +14,7 @@ import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,getChecklistTasks,isD
 import './swe-integrated-plan.css';
 import {MotionConfig,motion} from 'motion/react';
 import {CarryBoard} from './GoogleFlightDeck.jsx';
+import CareerSprint from './CareerSprint.jsx';
 import {deferTask,markDeferred} from './sweCarryPlan.js';
 
 const start='2026-11-16';
@@ -58,7 +59,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
  const saved=savedDailyPlan(db,selectedDay);
  const baseSnapshot=useMemo(()=>saved||buildStudyDayPlan({date:selectedDay,db,allProblems,sectionSkills,resumePlan}),[saved,selectedDay,db,allProblems,sectionSkills,resumePlan]);
  useEffect(()=>{
-  if(mode!=='daily'||selectedDay>today||saved)return;
+  if(!['daily','sprint'].includes(mode)||selectedDay>today||saved)return;
   update(old=>preserveDailyPlan(old,selectedDay,baseSnapshot));
  },[mode,selectedDay,today,saved]);
  const snapshot=markDeferred(baseSnapshot,db,selectedDay);
@@ -90,19 +91,20 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
  const milestoneChecks=db.monthMilestones||{};
  const checkedMonth=['proof','code','engineer','project','career'].filter(id=>milestoneChecks[selectedMonth+':'+id]).length;
  const updateObj=(key,patch)=>update(old=>({[key]:{...(old[key]||{}),...patch}}));
- const setCheck=(id,done)=>{
-  const task=dayTasks.find(t=>t.id===id);
+ const setCheck=(id,done,date=selectedDay)=>{
+  const base=date===selectedDay?baseSnapshot:(savedDailyPlan(db,date)||buildStudyDayPlan({date,db,allProblems,sectionSkills,resumePlan}));
+  const task=date===selectedDay?dayTasks.find(t=>t.id===id):base.tasks.find(t=>t.id===id);
   const lesson=task?.microId?[...MICRO_CONCEPTS,...ENGINEERING_MICROS].find(x=>x.id===task.microId):task?.engineeringMicroId?ENGINEERING_MICROS.find(x=>x.id===task.engineeringMicroId):null;
-  if(lesson&&selectedDay<=today){
+  if(lesson&&date<=today){
    update(old=>{
-    old=preserveDailyPlan(old,selectedDay,baseSnapshot);
-    const key=selectedDay+':'+lesson.id;
+    old=preserveDailyPlan(old,date,base);
+    const key=date+':'+lesson.id;
     const snapshots={...(old.microTodoSnapshots||{})};
     const records={...(old.microRecords||{})};
     if(done){
      if(!Object.prototype.hasOwnProperty.call(snapshots,key))snapshots[key]=records[lesson.id]||getMicroRecord(old,lesson)||{};
      const previous=records[lesson.id]||getMicroRecord(old,lesson)||{};
-     if(!previous.lastReviewed||previous.lastReviewed<=selectedDay)records[lesson.id]=microLogSelfReview(previous,selectedDay);
+     if(!previous.lastReviewed||previous.lastReviewed<=date)records[lesson.id]=microLogSelfReview(previous,date);
     }else if(Object.prototype.hasOwnProperty.call(snapshots,key)){
      if(Object.keys(snapshots[key]).length)records[lesson.id]=snapshots[key];else delete records[lesson.id];
      delete snapshots[key];
@@ -111,7 +113,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
    });
    return;
   }
-  update(old=>{const next=preserveDailyPlan(old,selectedDay,baseSnapshot);return {...next,planChecks:{...(next.planChecks||{}),[id]:done}};});
+  update(old=>{const next=preserveDailyPlan(old,date,base);return {...next,planChecks:{...(next.planChecks||{}),[id]:done}};});
  };
  const moveToBacklog=tasks=>{update(old=>tasks.reduce((next,t)=>deferTask(next,t,selectedDay,{today,allProblems,sectionSkills,resumePlan}),preserveDailyPlan(old,selectedDay,baseSnapshot)));};
  const moveDay=number=>setSelectedDay(day=>{const proposed=addStudyDays(day,number);return isInRange(proposed)?proposed:day});
@@ -139,6 +141,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
  const stats=(sprint)=>{const count=planProgress(checks,sprint,lightDays,planOptions);return count};
  const showSkill=(sectionPage)=>{const sec=handbook.sections.find(s=>s.page===sectionPage)||handbook.sections.find(s=>s.page===63);onOpenSection(sec?.id)};
  const jobCard=<div className="sip-job-card"><div className="sip-job-top"><Flag tone="sky">Verified November 16, 2026</Flag><span>Official Google listing · not auto-refreshed</span></div><h4>{OFFICIAL_SWE_II.title}</h4><p>{OFFICIAL_SWE_II.locations}. Listed to remain open until at least <strong>Nov 27, 2026</strong>, subject to business needs. Check its live status before applying; there is no guarantee it stays open.</p><div className="sip-inline-actions"><a href={OFFICIAL_SWE_II.url} target="_blank" rel="noopener noreferrer">Review the official job <ExternalLink size={14}/></a><button onClick={()=>{setNewRole({...newRole,company:'Google',title:OFFICIAL_SWE_II.title,url:OFFICIAL_SWE_II.url,location:'New York, NY',deadline:'',status:'Watching'});setShowApplicationForm(true);setNotice('Draft populated. Verify the posting live before you save or submit anything.')}}>Add to my applications <Plus size={14}/></button></div></div>;
+ if(mode==='sprint')return <MotionConfig reducedMotion="user"><CareerSprint db={db} update={update} today={today} allProblems={allProblems} sectionSkills={sectionSkills} resumePlan={resumePlan} weekDates={weekDates} chosen={chosen} jumpWeek={jumpWeek} goCurrent={()=>setSelectedDay(today)} planOptions={date=>{const base=savedDailyPlan(db,date)||buildStudyDayPlan({date,db,allProblems,sectionSkills,resumePlan});const fixed=markDeferred(base,db,date);return {fixedTasks:getChecklistTasks(fixed,!!lightDays[date]&&new Date(date+'T12:00:00Z').getUTCDay()!==0),isDone:t=>isDailyTaskDone(t,db,date)}}} onDay={onGoToDaily} onDefer={(t,date)=>update(old=>{const base=savedDailyPlan(old,date)||buildStudyDayPlan({date,db:old,allProblems,sectionSkills,resumePlan});return deferTask(preserveDailyPlan(old,date,base),t,date,{today,allProblems,sectionSkills,resumePlan})})} onComplete={(t,date)=>setCheck(t.id,true,date)}/></MotionConfig>;
  return <MotionConfig reducedMotion="user"><section className="sip">
   <Hero view={mode} onGoDaily={()=>onGoToDaily?.(isInRange(today)?today:start)}/>
   {notice&&<div className="sip-notice" role="status">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}

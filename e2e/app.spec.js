@@ -430,3 +430,46 @@ test('custom personal systems count only logged actions, linked memories and med
  await expect(page.getByRole('button',{name:'Open book: A new podcast'})).toContainText('2 episodes');
  expect(errors).toEqual([]);
 });
+
+test('readiness jars, sprint backlog and outreach keep real records',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-31T12:00:00'));
+ await page.goto('/my-wellness/#google-swe',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:/DSA foundations/}).click();
+ await page.locator('.cb-group summary').filter({hasText:'Complexity & correctness'}).click();
+ await page.getByRole('button',{name:'Big-O time and space: Independent',exact:true}).click();
+ await expect(page.getByRole('button',{name:/DSA foundations/})).toContainText('1/');
+ await page.locator('.swe-tabs').getByRole('button',{name:'Sprint & backlog'}).click();
+ await expect(page.locator('.cb-kanban')).toBeVisible();
+ expect(await page.locator('.cb-ticket').count()).toBeGreaterThan(0);
+ await page.getByRole('tab',{name:/Backlog/}).click();
+ await page.getByLabel('Backlog task title').fill('Practice one STAR story');
+ await page.getByRole('button',{name:'Add to backlog',exact:true}).click();
+ await expect(page.locator('.bs-ticket-list')).toContainText('Practice one STAR story');
+ await page.locator('.swe-tabs').getByRole('button',{name:'Roles & outreach'}).click();
+ await page.getByLabel('New role title').fill('Test SWE role');
+ await page.getByRole('button',{name:'Add role',exact:true}).click();
+ await expect(page.locator('.cb-tracker-list').first()).toContainText('Test SWE role');
+ await page.reload();
+ await expect(page.getByRole('button',{name:/DSA foundations/})).toContainText('1/');
+ await page.locator('.swe-tabs').getByRole('button',{name:'Sprint & backlog'}).click();
+ await page.getByRole('tab',{name:/Backlog/}).click();
+ await expect(page.locator('.bs-ticket-list')).toContainText('Practice one STAR story');
+});
+test('2027 intentions, monthly systems, and notes survive reload',async({page})=>{
+ await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
+ await expect(page.getByRole('heading',{name:'My 2027 intentions'})).toBeVisible();
+ await page.getByRole('button',{name:/Jan 01/}).click();
+ await page.getByLabel('Monthly intention').fill('Find my rhythm');
+ await page.getByLabel('Micro system action').fill('Read ten minutes');
+ await page.getByLabel('Micro system cue').fill('After tea');
+ await page.getByRole('button',{name:/Add system/}).click();
+ await page.getByRole('button',{name:'Log rep: Read ten minutes'}).click();
+ await page.getByLabel('Monthly journal notes').fill('One day at a time.');
+ await page.getByRole('button',{name:/Use my voice/}).click();
+ await expect(page.getByText(/Dictation appends editable text/)).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:/Jan 01/}).click();
+ await expect(page.getByLabel('Monthly intention')).toHaveValue('Find my rhythm');
+ await expect(page.getByLabel('Monthly journal notes')).toHaveValue('One day at a time.');
+ await expect(page.locator('.yg-reps')).toContainText('1/4');
+});

@@ -19,6 +19,7 @@ import {isLeetCodeDue,leetCodeDueDate} from './leetcodeStudyModel.js';
 import {resumeBaseline,buildDec24Resume} from './sweRecalibration.js';
 import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,isDailyTaskDone} from './sweDailyChecklist.js';
 
+import {CareerReadiness,CareerOutreach} from './CareerReadiness.jsx';
 const STORAGE='bloom-google-swe-prep-v1';
 const REVIEWS=['red','yellow','green','mock'];
 const SKILL_LEVELS=[{value:0,label:'Unknown'},{value:1,label:'Recognize'},{value:2,label:'Apply'},{value:3,label:'Independent'},{value:4,label:'Mock ready'}];
@@ -148,6 +149,8 @@ export default function GoogleSWE(){
  const totalProjects=PROJECT_PLAN.reduce((n,p)=>n+p.deliverables.length,0),projectsDone=Object.values(db.projectDone).filter(Boolean).length;
  const totalRoadmap=ROADMAP.reduce((n,r)=>n+r.themes.length,0),roadmapDone=Object.values(db.roadmapDone).filter(Boolean).length;
  const tabList=[
+  {key:'sprint',label:'Sprint & backlog',icon:Workflow},
+  {key:'outreach',label:'Roles & outreach',icon:Target},
   {key:'launch',label:'Interview passport',icon:Flame},
   {key:'plan',label:'Day-by-day plan',icon:CalendarClock},
   {key:'journey',label:'Hawk-eye roadmap',icon:Workflow},
@@ -180,6 +183,7 @@ export default function GoogleSWE(){
  };
  return <section className="swe-prep" aria-label="Google SWE preparation studio">
   <div className="swe-hero retro-swe-cover"><div className="swe-hero-art" aria-hidden="true">✿ <span>✧</span> ♡</div><RetroDecor variant="google"/><div className="swe-hero-copy"><span className="swe-kicker">✳ THE GOOGLE SWE GLOW-UP · YOUR ENGINEERING ERA</span><RetroGoogleWordmark/><h2>from learning <em>to leading.</em> <span>✦</span></h2><p>A thoughtful little command center for Java, LeetCode, full-stack engineering and your Google SWE II → SWE III full-stack journey. Small, independent wins count.</p><div className="swe-hero-bottom"><Pill tone="dark"><Target size={13}/> SWE II · SWE III stretch</Pill><Pill>Goal: May 31, 2027 readiness gate</Pill><Pill>Java first · no copying</Pill></div><img className="swe-journey-map" src={`${import.meta.env.BASE_URL}art/google-swe-roadmap.webp`} width="1300" height="428" alt="Roadmap from DSA to Projects, System Design, Behavioral interviews, and Google" decoding="async" /></div><div className="swe-nyc-visual" aria-hidden="true"><img className="swe-nyc-scene" src={`${import.meta.env.BASE_URL}art/google-swe-nyc-scene.webp`} width="1200" height="900" alt="" decoding="async" /><img className="swe-nyc-clouds" src={`${import.meta.env.BASE_URL}art/google-swe-clouds.webp`} width="1200" height="400" alt="" decoding="async" /></div></div><StudioRibbon variant="google"/><GoogleEditorialShelf onTab={next=>{setTab(next);setNotice("")}}/>
+  <CareerReadiness db={db} update={update} today={today} allProblems={allProblems} onGo={setTab}/>
   <nav className="swe-tabs" aria-label="Google SWE study sections">{tabList.map(({key,label,icon:Icon})=><button key={key} type="button" className={tab===key?'active':''} onClick={()=>{setTab(key);setNotice('')}}><Icon size={15}/>{label}</button>)}<button className="swe-settings-link" onClick={()=>setShowSettings(v=>!v)} title="Preferences and backup"><Settings2 size={16}/><span>Settings</span></button></nav>
   {notice&&<div className="swe-toast" role="status">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss message"><X size={14}/></button></div>}
   {showSettings&&<div className="swe-paper swe-settings">
@@ -190,9 +194,10 @@ export default function GoogleSWE(){
   </div>}
   {tab==='launch'&&<GoogleFlightDeck db={db} update={update} today={today} onPlan={()=>{setPlanDay(today);setTab('plan')}} onJourney={()=>setTab('journey')} onDojo={()=>setTab('leetcode')} onInterviewLab={()=>setTab('interviews')}/>}
   {tab==='plan'&&<div className="bs-quick-launch"><span>✦ Your next deadline</span><strong>{(db.interviewPipeline||[]).filter(i=>['Planned','Booked'].includes(i.stage)&&i.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]?.date||'Make practice real'}</strong><button className="bs-primary" onClick={()=>setTab('launch')}>Open interview passport ↗</button></div>}
-  {(tab==='plan'||tab==='journey')&&<SWEIntegratedPlanner
-    mode={tab==='plan'?'daily':'horizon'}
-    db={db} update={update} allProblems={allProblems} today={today} initialDay={planDay}
+  {tab==='outreach'&&<CareerOutreach db={db} update={update} today={today}/>}
+  {(tab==='plan'||tab==='journey'||tab==='sprint')&&<SWEIntegratedPlanner key={tab==='sprint'?'sprint':'planner'}
+    mode={tab==='sprint'?'sprint':tab==='plan'?'daily':'horizon'}
+    db={db} update={update} allProblems={allProblems} today={today} initialDay={tab==='sprint'?today:planDay}
     onGoToDaily={day=>{if(day)setPlanDay(day);setTab('plan')}}
     onOpenProblem={id=>{setSelectedProblemId(id);setNoteDraft(db.problems?.[id]?.notes||'');setTab('leetcode')}}
     onOpenSection={id=>{const section=SECTIONS.find(s=>s.id===id);if(!section)return;setSectionId(id);setSkillGroup(section.group);setTab(['Java fundamentals','Algorithms & data structures'].includes(section.group)?'skills':'engineering')}}
