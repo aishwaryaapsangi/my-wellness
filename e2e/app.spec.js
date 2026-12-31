@@ -48,7 +48,7 @@ test('daily recall stays a plain to-do while the optional concept library remain
  expect(errors,'Uncaught browser exceptions').toEqual([]);
 });
 
-test('distinct chapter cards navigate without replacing existing app tools',async({page})=>{
+test('editorial studio cards navigate without replacing existing app tools',async({page})=>{
  await page.goto('/my-wellness/',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.studio-strip')).toBeVisible();
  await expect(page.locator('.studio-tile')).toHaveCount(3);
@@ -59,7 +59,7 @@ test('distinct chapter cards navigate without replacing existing app tools',asyn
  }));
  expect(layout.columns).toBe(3);
  expect(layout.positions).toEqual(['relative','relative','relative']);
- expect(new Set(layout.backgrounds).size).toBe(3);
+ expect(new Set(layout.backgrounds).size).toBe(1);
  await page.locator('.studio-tile--blue').click();
  await expect(page.locator('.swe-prep')).toBeVisible();
  await expect(page.locator('.google-editorial-shelf')).toBeVisible();
@@ -429,27 +429,4 @@ test('custom personal systems count only logged actions, linked memories and med
  await page.getByRole('button',{name:'Save to shelf',exact:true}).click();
  await expect(page.getByRole('button',{name:'Open book: A new podcast'})).toContainText('2 episodes');
  expect(errors).toEqual([]);
-});
-
-
-test('redesigned notebook rail and personal to-do keyboard reordering persist',async({page})=>{
- await page.clock.setFixedTime(new Date('2027-01-05T12:00:00'));
- await page.goto('/my-wellness/',{waitUntil:'domcontentloaded'});
- await expect(page.locator('.bloom-book-spine')).toBeVisible();
- await expect(page.locator('.bloom-art-frame')).toBeVisible();
- await page.getByRole('button',{name:"Open today's page"}).click();
- await expect(page.locator('.daily-heading')).toBeInViewport();
- const draft=page.getByLabel('New personal to-do');
- for(const task of ['First task','Second task']){
-  await draft.fill(task);
-  await page.getByRole('button',{name:'Add personal to-do'}).click();
- }
- const handle=page.getByRole('button',{name:'Reorder First task'});
- await handle.focus();
- await page.keyboard.press('Space');
- await page.keyboard.press('ArrowDown');
- await page.keyboard.press('Space');
- await expect.poll(()=>page.getByLabel('Edit personal to-do').evaluateAll(els=>els.map(el=>el.value))).toEqual(['Second task','First task']);
- await page.reload();
- await expect.poll(()=>page.getByLabel('Edit personal to-do').evaluateAll(els=>els.map(el=>el.value))).toEqual(['Second task','First task']);
 });

@@ -4,7 +4,6 @@ import './life-journal.css';
 import GrowthJar from './GrowthJar.jsx';
 import VoiceKeepsake from './VoiceKeepsake.jsx';
 import {motion,MotionConfig} from 'motion/react';
-import {useMemoryPhysics} from './useMemoryPhysics.js';
 
 const dateOffset=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const prompts=['A moment I want to remember','One thing I’m proud of','Something that challenged me','Something I’m grateful for','What I want to take into tomorrow'];
@@ -21,7 +20,7 @@ export function EveningPostcard({date,note='',value={},onNote,onChange,onWellnes
   <SectionHeading overline={readableDate(date)+' · AFTER THE DAY UNFOLDS'} title={<span id="lj-evening-title">A postcard to myself <em>♡</em></span>} description="Keep a tiny piece of today. Write as much or as little as you like."><span className="lj-local-tag">✦ Private · autosaved</span></SectionHeading>
   <div className="lj-letter-grid">
    <div className="lj-letter-stage">
-    <motion.button whileHover={{y:-4,rotate:-1}} whileTap={{scale:.985}} type="button" className={'lj-postcard lj-postcard--'+theme.id+(flipped?' is-flipped':'')} aria-label={flipped?'Flip postcard to front':'Flip postcard to read the letter'} aria-pressed={flipped} onClick={()=>setFlipped(v=>!v)}>
+    <button type="button" className={'lj-postcard lj-postcard--'+theme.id+(flipped?' is-flipped':'')} aria-label={flipped?'Flip postcard to front':'Flip postcard to read the letter'} aria-pressed={flipped} onClick={()=>setFlipped(v=>!v)}>
      <span className="lj-postcard-inner">
       <span className="lj-postcard-face lj-postcard-front" aria-hidden={flipped}>
        <span className="lj-postmark">{theme.symbol}<small>{readableDate(date)}</small></span>
@@ -30,7 +29,7 @@ export function EveningPostcard({date,note='',value={},onNote,onChange,onWellnes
       </span>
       <span className="lj-postcard-face lj-postcard-back" aria-hidden={!flipped}><span className="lj-back-head"><span>{readableDate(date)}</span><span className="lj-back-stamp">{theme.symbol}</span></span><strong>Dear me,</strong><span className="lj-letter-preview">{note?.trim()||'Your words will fill this card when you write your letter.'}</span><span className="lj-written">love, me ♡</span></span>
      </span>
-    </motion.button>
+    </button>
     <button type="button" className="lj-text-button lj-flip-label" onClick={()=>setFlipped(v=>!v)}>↻ {flipped?'See the front':'Flip to read'}</button>
     <div className="lj-theme-picker" aria-label="Choose postcard style">{LETTER_THEMES.map(t=><button type="button" key={t.id} className={'lj-theme-dot lj-theme-'+t.id} aria-label={t.name} title={t.name} aria-pressed={theme.id===t.id} onClick={()=>onChange({theme:t.id})}>{t.symbol}</button>)}</div>
    </div>
@@ -45,8 +44,13 @@ export function EveningPostcard({date,note='',value={},onNote,onChange,onWellnes
 const emptyMemory=date=>({title:'',date,category:'experience',note:'',link:'',audio:''});
 function hash(s){return [...String(s)].reduce((h,ch)=>((h<<5)-h+ch.charCodeAt(0))|0,0);}
 function MemoryJar({items,total,onSelect,selected}){
- const stage=useRef(null),start=useRef(null);const [tilt,setTilt]=useState(0),[motion,setMotion]=useState(false),[motionMessage,setMotionMessage]=useState('');
+ const stage=useRef(null),start=useRef(null);const [tilt,setTilt]=useState(0),[shake,setShake]=useState(0),[motion,setMotion]=useState(false),[motionMessage,setMotionMessage]=useState('');
  const canTiltPhone=typeof window.DeviceOrientationEvent!=='undefined'&&(navigator.maxTouchPoints>0||window.matchMedia?.('(pointer: coarse)').matches);
+ const priorIds=useRef(new Set(items.map(x=>x.id)));
+ useEffect(()=>{
+  const entered=items.filter(m=>!priorIds.current.has(m.id));priorIds.current=new Set(items.map(x=>x.id));
+  if(entered.length&&!reduced())for(const m of entered){const token=Array.from(stage.current?.querySelectorAll('.lj-token')||[]).find(el=>el.dataset.memoryId===m.id);token?.animate?.([{translate:'0 -100px',opacity:0},{translate:'0 5px',opacity:1,offset:.78},{translate:'0 0',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.8,.4,1)'})}
+ },[items]);
  const toggleMotion=async()=>{
   if(motion){setMotion(false);setTilt(0);setMotionMessage('');return}
   if(reduced()){setMotionMessage('Reduced motion is enabled. You can still open keepsakes and use the list.');return}
@@ -59,9 +63,8 @@ function MemoryJar({items,total,onSelect,selected}){
   const timeout=setTimeout(()=>{if(!seen){setMotion(false);setTilt(0);setMotionMessage('This browser does not provide motion readings. Drag the jar instead.')}},3000);
   return ()=>{window.removeEventListener('deviceorientation',handle);clearTimeout(timeout)};
  },[motion]);
- const tokens=useMemo(()=>items.slice(0,35),[items]);
- const shakePhysics=useMemoryPhysics(stage,tokens,tilt);
- const animate=()=>shakePhysics();
+ const tokens=useMemo(()=>{const list=items.slice(0,35);return shake?[...list].sort((a,b)=>(hash(a.id+'-'+shake)>>>0)-(hash(b.id+'-'+shake)>>>0)):list},[items,shake]);
+ const animate=()=>{setShake(v=>v+1);if(reduced())return;stage.current?.querySelectorAll('.lj-token').forEach((el,i)=>el.animate?.([{translate:'0 0'},{translate:(i%2===0?-10:10)+'px -24px',offset:.38},{translate:(i%3-1)*8+'px -6px',offset:.7},{translate:'0 0'}],{duration:430+i%4*45,easing:'cubic-bezier(.25,.75,.25,1)'}))};
  const down=e=>{if(e.target.closest('button')||e.button!==0)return;start.current=e.clientX;stage.current?.setPointerCapture?.(e.pointerId)};
  const move=e=>{if(start.current==null)return;setTilt(Math.max(-13,Math.min(13,(e.clientX-start.current)/9)))};
  const end=()=>{start.current=null;setTilt(0)};
@@ -75,7 +78,7 @@ function MemoryJar({items,total,onSelect,selected}){
     </div><span className="lj-jar-ribbon">♡</span>
    </div><div className="lj-jar-shadow"/>
   </div><div className="lj-jar-actions"><button type="button" className="lj-secondary" disabled={!tokens.length} onClick={animate}>↻ Shake jar</button><button type="button" className="lj-primary" disabled={!items.length} onClick={()=>{const list=items.filter(x=>x.id!==selected);onSelect((list.length?list:items)[Math.floor(Math.random()*(list.length||items.length))].id)}}>✦ Surprise me</button>{canTiltPhone&&<button type="button" className="lj-secondary" aria-pressed={motion} onClick={toggleMotion}>{motion?'Turn off phone tilt':'Enable phone tilt'}</button>}</div>{motionMessage&&<p className="lj-jar-hint" role="status">{motionMessage}</p>}
-  <p className="lj-jar-hint">Drag the glass to change gravity. Shake it to mix the keepsakes; tap a keepsake to revisit its story.{items.length>35?' The latest 35 are shown in the jar; all matching memories are below.':''}</p>
+  <p className="lj-jar-hint">Drag the glass to tilt it. Tap a keepsake to revisit its story.{items.length>35?' The latest 35 are shown in the jar; all matching memories are below.':''}</p>
  </div>
 }
 export function SideGigs({date,memories=[],onSave,onRemove,growthSystems,onGrowthChange,children}){
@@ -89,7 +92,7 @@ export function SideGigs({date,memories=[],onSave,onRemove,growthSystems,onGrowt
  const submit=e=>{e.preventDefault();if(!draft.title.trim()||!isDateKey(draft.date))return;const link=draft.link.trim()?safeLink(draft.link):'';if(draft.link.trim()&&!link){setError('Enter a valid http or https link, or leave it blank.');return}const entry={...draft,id:draft.id||uid(),title:draft.title.trim(),note:draft.note.trim(),link,createdAt:draft.createdAt||new Date().toISOString()};onSave(entry);setYear(entry.date.slice(0,4));setCategory('all');setQuery('');setSelected(entry.id);setDraft(emptyMemory(date));setVoiceEpoch(v=>v+1);setError('');};
  const edit=entry=>{setDraft({...entry,link:entry.link||'',note:entry.note||''});form.current?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});titleInput.current?.focus({preventScroll:true})};
  return <section className="lj-page lj-side-gigs">
-  <div className="lj-life-hero bloom-memory-cover"><div><span className="lj-kicker">THE LIFE OUTSIDE THE CHECKLIST</span><h1>A year of<br/><em>side gigs.</em> <span>✿</span></h1><p>The conversations, things you made, places you went, and random little moments that made the year yours.</p><button className="lj-primary" onClick={()=>{form.current?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});titleInput.current?.focus({preventScroll:true})}}>＋ Add a memory</button></div><div className="bloom-memory-collage" aria-hidden="true"><img className="bloom-collage-floral" src={import.meta.env.BASE_URL+"art/wellness-blossoms.webp"} alt=""/><img className="bloom-collage-journal" src={import.meta.env.BASE_URL+"art/wellness-journal.webp"} alt=""/></div><div className="lj-hero-ticket"><span>COLLECTED IN {year}</span><strong>{yearMemories.length}</strong><span>{yearMemories.length===1?'memory':'memories'} to look back on</span><div className="lj-ticket-cut">✧ &nbsp; ✿ &nbsp; ♡</div></div></div>
+  <div className="lj-life-hero"><div><span className="lj-kicker">THE LIFE OUTSIDE THE CHECKLIST</span><h1>A year of<br/><em>side gigs.</em> <span>✿</span></h1><p>The conversations, things you made, places you went, and random little moments that made the year yours.</p><button className="lj-primary" onClick={()=>{form.current?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});titleInput.current?.focus({preventScroll:true})}}>＋ Add a memory</button></div><div className="lj-hero-ticket"><span>COLLECTED IN {year}</span><strong>{yearMemories.length}</strong><span>{yearMemories.length===1?'memory':'memories'} to look back on</span><div className="lj-ticket-cut">✧ &nbsp; ✿ &nbsp; ♡</div></div></div>
   <GrowthJar date={date} value={growthSystems||{}} onChange={onGrowthChange} memories={list}/>
   <div className="lj-filter-bar"><label>Year <select aria-label="Memory year" value={year} onChange={e=>{setYear(e.target.value);setSelected(null)}}>{years.map(y=><option key={y}>{y}</option>)}</select></label><label>Category <select aria-label="Memory category filter" value={category} onChange={e=>{setCategory(e.target.value);setSelected(null)}}><option value="all">All moments</option>{MEMORY_CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label><label className="lj-search">Find something <input aria-label="Search memories" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}} placeholder="A memory, place, feeling…"/></label></div>
   <div className="lj-memory-grid">
@@ -142,7 +145,7 @@ export function WellnessLog({date,onSelect,state,onChange,onWater,onBookSave,onB
  const toggle=habit=>onChange({habits:day.habits.includes(habit)?day.habits.filter(x=>x!==habit):[...day.habits,habit]});
  const add=e=>{e.preventDefault();const text=custom.trim();if(!text)return;onChange({extras:[...day.extras,{id:uid(),text}]});setCustom('')};
  return <div className="lj-page lj-wellness">
-  <div className="lj-wellness-hero bloom-wellness-cover"><div><span className="lj-kicker">WELLNESS · WHAT I ACTUALLY DID</span><h1>Little acts<br/><em>of care.</em> <span>♡</span></h1><p>A gentle record of the things that supported you today. Estimates are welcome; nothing is a score.</p></div><div className="bloom-care-art" aria-hidden="true"><img src={import.meta.env.BASE_URL+"art/wellness-floral-sprig.webp"} alt=""/><img src={import.meta.env.BASE_URL+"art/wellness-journal.webp"} alt=""/></div><div className="lj-wellness-controls"><DateSelect date={date} onSelect={onSelect} label="Wellness log date"/><button className="lj-secondary" onClick={()=>shelf.current?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})}>✧ Open my books corner</button></div></div>
+  <div className="lj-wellness-hero"><div><span className="lj-kicker">WELLNESS · WHAT I ACTUALLY DID</span><h1>Little acts<br/><em>of care.</em> <span>♡</span></h1><p>A gentle record of the things that supported you today. Estimates are welcome; nothing is a score.</p></div><div className="lj-wellness-controls"><DateSelect date={date} onSelect={onSelect} label="Wellness log date"/><button className="lj-secondary" onClick={()=>shelf.current?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})}>✧ Open my books corner</button></div></div>
   <SectionHeading overline={readableDate(date)} title="My daily check-in" description="Track from your own measurements or estimates. Blank means not logged."/>
   <div className="lj-wellness-metrics">
    <article className="lj-metric-card lj-water"><div className="lj-metric-top"><span>◈ Water</span><small>approximate</small></div><div className="lj-water-visual" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} className={i<(water||0)?'filled':''}/>)}</div><strong>{water==null?'—':water} <small>glasses</small></strong><label className="lj-field">Glasses of water<input type="number" min="0" max="40" value={water??''} onChange={e=>onWater(optionalNumber(e.target.value,0,40))} placeholder="e.g. 6"/></label><div className="lj-water-buttons"><button aria-label="Log one less glass" onClick={()=>onWater(Math.max(0,(water||0)-1))}>−</button><span>{water==null?'Not logged':'≈ '+(water*250)+' mL · 250 mL/glass'}</span><button aria-label="Log one more glass" onClick={()=>onWater(Math.min(40,(water||0)+1))}>+</button></div></article>

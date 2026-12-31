@@ -1,26 +1,11 @@
 import React,{useState} from 'react';
-import {Sunrise,Sparkles,Plus,Trash2,LockKeyhole,ListTodo,Heart,Check,GripVertical} from 'lucide-react';
-import {DndContext,PointerSensor,KeyboardSensor,useSensors,useSensor,closestCenter} from '@dnd-kit/core';
-import {SortableContext,useSortable,verticalListSortingStrategy,sortableKeyboardCoordinates,arrayMove} from '@dnd-kit/sortable';
-import {CSS} from '@dnd-kit/utilities';
-import {motion} from 'motion/react';
+import {Sunrise,Sparkles,Plus,Trash2,LockKeyhole,ListTodo,Heart,Check} from 'lucide-react';
 import {normalizeIntention} from './dailyIntentions.js';
 import './todays-intentions.css';
 
-function SortTodo({todo,onUpdateTodo,onRemoveTodo}){
- const {attributes,listeners,setNodeRef,transform,transition,isDragging}=useSortable({id:todo.id});
- return <div ref={setNodeRef} className={'intentions-todo'+(todo.done?' is-done':'')+(isDragging?' is-dragging':'')} style={{transform:CSS.Transform.toString(transform),transition,zIndex:isDragging?5:undefined}}>
-  <button type="button" className="bloom-drag-handle" aria-label={'Reorder '+(todo.text||'personal task')} title="Drag or use keyboard to reorder" {...attributes} {...listeners}><GripVertical size={16}/></button>
-  <label className="intentions-check"><input type="checkbox" checked={todo.done} onChange={e=>onUpdateTodo(todo.id,{done:e.target.checked})} aria-label={'Complete '+(todo.text||'personal task')}/><span aria-hidden="true"><Check size={13}/></span></label>
-  <input className="intentions-todo-text" type="text" maxLength={180} aria-label="Edit personal to-do" value={todo.text} onChange={e=>onUpdateTodo(todo.id,{text:e.target.value})}/>
-  <button type="button" className="intentions-remove" onClick={()=>onRemoveTodo(todo.id)} aria-label={'Remove '+(todo.text||'personal task')} title="Remove this to-do"><Trash2 size={15}/></button>
- </div>
-}
-export default function TodaysIntentions({date,value,onChange,onAddTodo,onUpdateTodo,onRemoveTodo,onReorderTodos}){
+export default function TodaysIntentions({date,value,onChange,onAddTodo,onUpdateTodo,onRemoveTodo}){
  const [draft,setDraft]=useState('');
  const day=normalizeIntention(value);
- const sensors=useSensors(useSensor(PointerSensor,{activationConstraint:{distance:7}}),useSensor(KeyboardSensor,{coordinateGetter:sortableKeyboardCoordinates}));
- const reorder=({active,over})=>{if(!over||active.id===over.id)return;const a=day.todos.findIndex(t=>t.id===active.id),b=day.todos.findIndex(t=>t.id===over.id);if(a>=0&&b>=0)onReorderTodos?.(arrayMove(day.todos,a,b))};
  const finished=day.todos.filter(t=>t.done).length;
  const formatted=new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
  function add(e){
@@ -30,7 +15,7 @@ export default function TodaysIntentions({date,value,onChange,onAddTodo,onUpdate
   onAddTodo(text);
   setDraft('');
  }
- return <motion.section layout className="intentions-card" aria-labelledby="intentions-title">
+ return <section className="intentions-card" aria-labelledby="intentions-title">
   <div className="intentions-tape" aria-hidden="true"/>
   <header className="intentions-head">
    <div>
@@ -66,12 +51,21 @@ export default function TodaysIntentions({date,value,onChange,onAddTodo,onUpdate
      <div><ListTodo size={18}/><strong>my little to-dos</strong></div>
      <span className="intentions-count">{finished}/{day.todos.length} done</span>
     </div>
-    <p className="intentions-todo-intro">Personal plans and one-off reminders. Drag the handle to reorder them, or use Space and the arrow keys.</p>
+    <p className="intentions-todo-intro">Personal plans and one-off reminders, separate from your everyday rituals.</p>
     {day.todos.length>0&&<div className="intentions-progress" role="progressbar" aria-label="Personal to-do completion" aria-valuenow={finished} aria-valuemin={0} aria-valuemax={day.todos.length}><span style={{width:(finished/day.todos.length*100)+'%'}}/></div>}
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}><SortableContext items={day.todos.map(t=>t.id)} strategy={verticalListSortingStrategy}><div className="intentions-todo-list">
-     {day.todos.map(todo=><SortTodo key={todo.id} todo={todo} onUpdateTodo={onUpdateTodo} onRemoveTodo={onRemoveTodo}/>)}
+    <div className="intentions-todo-list">
+     {day.todos.map(todo=><div className={'intentions-todo'+(todo.done?' is-done':'')} key={todo.id}>
+      <label className="intentions-check">
+       <input type="checkbox" checked={todo.done} onChange={e=>onUpdateTodo(todo.id,{done:e.target.checked})} aria-label={'Complete '+(todo.text||'personal task')}/>
+       <span aria-hidden="true"><Check size={13}/></span>
+      </label>
+      <input className="intentions-todo-text" type="text" maxLength={180}
+       aria-label="Edit personal to-do" value={todo.text}
+       onChange={e=>onUpdateTodo(todo.id,{text:e.target.value})}/>
+      <button type="button" className="intentions-remove" onClick={()=>onRemoveTodo(todo.id)} aria-label={'Remove '+(todo.text||'personal task')} title="Remove this to-do"><Trash2 size={15}/></button>
+     </div>)}
      {day.todos.length===0&&<div className="intentions-empty"><span aria-hidden="true">✎</span><p>A tiny list, a big breath. Add anything you'd like to remember.</p></div>}
-    </div></SortableContext></DndContext>
+    </div>
     <form className="intentions-add-form" onSubmit={add}>
      <label className="sr-only" htmlFor={'intentions-add-'+date}>New personal to-do</label>
      <input id={'intentions-add-'+date} maxLength={180} type="text"
@@ -83,5 +77,5 @@ export default function TodaysIntentions({date,value,onChange,onAddTodo,onUpdate
    </div>
   </div>
   <footer className="intentions-foot"><span><LockKeyhole size={14}/> Private on this device · automatically saved for {formatted}</span><span className="intentions-foot-flower" aria-hidden="true">❀ &nbsp; ♡ &nbsp; ✿</span></footer>
- </motion.section>;
+ </section>;
 }
