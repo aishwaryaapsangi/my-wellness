@@ -14,6 +14,9 @@ export const MEMORY_CATEGORIES=[
  {id:'volunteer',label:'Volunteering & kindness',symbol:'♥',color:'#ecc1cf',ink:'#753d56'},
  {id:'creative',label:'Creative projects & videos',symbol:'♪',color:'#c4c4e6',ink:'#4e4c81'},
  {id:'learning',label:'Learning & discoveries',symbol:'✎',color:'#d5d7ac',ink:'#525c33'},
+ {id:'finance',label:'Money, taxes & investing learning',symbol:'♢',color:'#b8d4a5',ink:'#435b36'},
+ {id:'coding',label:'Code & technical discoveries',symbol:'⌘',color:'#b9c8e8',ink:'#354f77'},
+ {id:'movement',label:'Sports & outdoor adventures',symbol:'☀',color:'#eac2aa',ink:'#81543f'},
  {id:'other',label:'Other small joys',symbol:'✧',color:'#e3c8b5',ink:'#735444'}
 ];
 export const memoryCategory=id=>MEMORY_CATEGORIES.find(c=>c.id===id)||MEMORY_CATEGORIES.at(-1);
@@ -53,3 +56,4 @@ export async function makeCover(file){
   throw Error('This cover is too detailed to save. Try a smaller image.');
  }finally{URL.revokeObjectURL(url)}
 }
+

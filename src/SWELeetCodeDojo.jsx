@@ -8,6 +8,7 @@ import {sprintForDate,sprintDates,getDailyTasks} from './sweIntegratedPlan.js';
 import {selectNewLeetCode} from './sweLeetCodeCurriculum.js';
 import {buildDec24Resume} from './sweRecalibration.js';
 import {savedDailyPlan,isDailyTaskDone} from './sweDailyChecklist.js';
+import {markDeferred} from './sweCarryPlan.js';
 import {isLeetCodeDue,leetCodeDueDate} from './leetcodeStudyModel.js';
 import {priorityForProblem,INTERVIEW_PRIORITIES} from './sweInterviewPriorities.js';
 import {ALL_CONCEPTS,CONCEPT_GROUPS,DIFFICULTIES,problemRecallGap,attempted,conceptsForProblem,logProblemAttempt,editProblemAttempt,deleteProblemAttempt,filterLeetCodeProblems,recalcProblem,validStudyDate} from './leetcodeStudyModel.js';
@@ -62,8 +63,9 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
   return [selectNewLeetCode(day,allProblems,db.problems||{})?.id];
  }).filter(Boolean))].filter(id=>!attempted(db.problems?.[id]));
  const records=db.problems||{};
- const fixedToday=savedDailyPlan(db,today);
- const assignedIds=fixedToday?[...new Set(fixedToday.tasks.filter(t=>t.category==='leetcode'&&t.problemId).map(t=>Number(t.problemId)))]:undefined;
+ const baseToday=savedDailyPlan(db,today);
+ const fixedToday=baseToday?markDeferred(baseToday,db,today):null;
+ const assignedIds=fixedToday?[...new Set(fixedToday.tasks.filter(t=>t.category==='leetcode'&&t.problemId&&!t.deferred).map(t=>Number(t.problemId)))]:undefined;
  const doneToday=id=>!!fixedToday?.tasks.some(t=>t.category==='leetcode'&&Number(t.problemId)===Number(id)&&isDailyTaskDone(t,db,today));
  const filtered=useMemo(()=>filterLeetCodeProblems(allProblems,records,{search,phase,status,concept,difficulty,language,today,firstAttempts,assignedIds}),[allProblems,records,search,phase,status,concept,difficulty,language,today,firstAttempts.join(','),assignedIds?.join(',')]);
  const ordered=useMemo(()=>{
@@ -224,3 +226,4 @@ export default function SWELeetCodeDojo({db,update,allProblems,today=dateKey(),i
    </>:<div className="sld-no-results"><Search size={25}/><strong>Select a problem to study</strong><p>Adjust the filters or add your own problem.</p></div>}
   </main></div></div>;
 }
+

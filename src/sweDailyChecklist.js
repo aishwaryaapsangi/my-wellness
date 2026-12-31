@@ -57,7 +57,10 @@ export function getChecklistTasks(plan,light=false){
 export function twoQuestionPlan(plan,db,date,due=[],allProblems=[],resumePlan=buildDec24Resume(db.resumeDec24Checks||db.planChecks||{})){
  if(date<RESUME_DATE)return plan;
  const tasks=plan.tasks,prior=recordsBeforeStudyDay(db.problems||{},date);
- const candidates=tasks.filter(t=>t.category==='leetcode'&&t.problemId!=null);
+ const reserved=new Set((db.carryQueue||[]).filter(x=>x.scheduledDate>date&&x.originDate<=date&&x.task.category==='leetcode').map(x=>String(x.task.problemId)));
+ const candidates=tasks.filter(t=>t.category==='leetcode'&&t.problemId!=null&&!reserved.has(String(t.problemId)));
+ allProblems=allProblems.filter(p=>!reserved.has(String(p.id)));
+ due=due.filter(p=>!reserved.has(String(p.id)));
  const rested=tasks.some(t=>t.type==='holiday'||t.id===date+':resume-rest')||new Date(date+'T12:00:00Z').getUTCDay()===0;
  const dayDiff=(d)=>Math.round((Date.parse(date+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/86400000);
  const problemFor=id=>allProblems.find(p=>String(p.id)===String(id));
@@ -153,3 +156,4 @@ export function buildStudyDayPlan({date,db,allProblems,sectionSkills=[],resumePl
  }
  return twoQuestionPlan({version:1,date,tasks:unique(tasks,t=>t.id),priority},db,date,due,allProblems,resumePlan);
 }
+

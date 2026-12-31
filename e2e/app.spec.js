@@ -375,3 +375,58 @@ test('mobile life journal remains usable and phone tilt is optional',async({page
  await page.getByRole('button',{name:'Open my books corner'}).click();
  await expect(page.getByRole('heading',{name:/Books corner/})).toBeInViewport();
 });
+
+
+test('2027 career passport records a practice interview and keeps daily tasks static when deferred',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-31T12:00:00'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/my-wellness/#google-swe',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.sip-task-list')).toBeVisible();
+ const first=page.locator('.sip-task').filter({has:page.getByRole('button',{name:'Move to backlog ↗',exact:true})}).first();
+ const title=await first.locator('.sip-task-detail strong').innerText();
+ const count=await page.locator('.sip-task').count();
+ await first.getByRole('button',{name:'Move to backlog ↗',exact:true}).click();
+ await expect(page.locator('.sip-task-list')).toContainText('moved to backlog');
+ await expect(page.locator('.sip-task')).toHaveCount(count);
+ await expect(page.locator('.bs-backlog')).toContainText(title.replace(' · optional',''));
+ await page.locator('.swe-tabs').getByRole('button',{name:'Interview passport',exact:true}).click();
+ await page.getByRole('button',{name:'＋ Add an interview',exact:true}).click();
+ await page.getByLabel('Company / practice partner').fill('Peer practice');
+ await page.getByLabel('Interview date').fill('2027-01-08');
+ await page.getByRole('button',{name:'Save interview ticket'}).click();
+ await expect(page.locator('.bs-next')).toContainText('Peer practice');
+ await expect(page.locator('.bs-next')).toContainText('8 days');
+ await page.reload();
+ await page.locator('.swe-tabs').getByRole('button',{name:'Interview passport',exact:true}).click();
+ await expect(page.locator('.bs-next')).toContainText('Peer practice');
+ expect(errors).toEqual([]);
+});
+
+test('custom personal systems count only logged actions, linked memories and media survive reload',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-04T12:00:00'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/my-wellness/#side-gigs',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'＋ Create my system'}).click();
+ await page.getByLabel('System name').fill('Get outside');
+ await page.getByLabel('My target').fill('3');
+ await page.getByLabel('Units').fill('sessions');
+ await page.getByRole('button',{name:'Save my system'}).click();
+ await expect(page.locator('.bs-jar-caption')).toContainText('0 / 3 sessions');
+ await page.getByLabel('What did I do?').fill('Played badminton');
+ await page.getByRole('button',{name:'Drop into progress jar ✦'}).click();
+ await expect(page.locator('.bs-jar-caption')).toContainText('1 / 3 sessions');
+ await page.getByRole('button',{name:'Shake my jar'}).click();
+ await page.getByLabel('What happened?').fill('Hike with a friend');
+ await page.getByLabel('Count toward a personal system (optional)').selectOption({label:'Get outside'});
+ await page.getByRole('button',{name:/Drop into my jar/}).click();
+ await expect(page.locator('.bs-jar-caption')).toContainText('2 / 3 sessions');
+ await page.reload();
+ await expect(page.locator('.bs-system')).toContainText('2 / 3 sessions');
+ await page.goto('/my-wellness/#wellness',{waitUntil:'domcontentloaded'});
+ await page.getByLabel('Media type').selectOption('podcast');
+ await page.locator('.lj-book-fields').getByLabel('Title',{exact:true}).fill('A new podcast');
+ await page.getByLabel('episodes completed').fill('2');
+ await page.getByRole('button',{name:'Save to shelf',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Open book: A new podcast'})).toContainText('2 episodes');
+ expect(errors).toEqual([]);
+});

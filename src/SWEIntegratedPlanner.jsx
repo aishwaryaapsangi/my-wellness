@@ -12,6 +12,9 @@ import {selectNewLeetCode,LEETCODE_PHASES} from './sweLeetCodeCurriculum.js';
 import {leetCodeDueDate} from './leetcodeStudyModel.js';
 import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,getChecklistTasks,isDailyTaskDone,recordsBeforeStudyDay,twoQuestionPlan} from './sweDailyChecklist.js';
 import './swe-integrated-plan.css';
+import {MotionConfig,motion} from 'motion/react';
+import {CarryBoard} from './GoogleFlightDeck.jsx';
+import {deferTask,markDeferred} from './sweCarryPlan.js';
 
 const start='2026-11-16';
 // Study dates remain open-ended; the 2027 roadmap is only the first chapter.
@@ -53,11 +56,12 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
  const resetWeek=recalibratedWeek(chosen.monday);
  const todayMicro=resetDay?null:microLessonForDate(selectedDay);
  const saved=savedDailyPlan(db,selectedDay);
- const snapshot=useMemo(()=>saved||buildStudyDayPlan({date:selectedDay,db,allProblems,sectionSkills,resumePlan}),[saved,selectedDay,db,allProblems,sectionSkills,resumePlan]);
+ const baseSnapshot=useMemo(()=>saved||buildStudyDayPlan({date:selectedDay,db,allProblems,sectionSkills,resumePlan}),[saved,selectedDay,db,allProblems,sectionSkills,resumePlan]);
  useEffect(()=>{
   if(mode!=='daily'||selectedDay>today||saved)return;
-  update(old=>preserveDailyPlan(old,selectedDay,snapshot));
+  update(old=>preserveDailyPlan(old,selectedDay,baseSnapshot));
  },[mode,selectedDay,today,saved]);
+ const snapshot=markDeferred(baseSnapshot,db,selectedDay);
  const dayTasks=getChecklistTasks(snapshot,isLight&&!isSunday);
  const done=t=>isDailyTaskDone(t,db,selectedDay);
  const recallTasks=dayTasks.filter(t=>t.type==='micro-review');
@@ -67,7 +71,8 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
   const light=!!lightDays[date]&&new Date(date+'T12:00:00Z').getUTCDay()!==0;
   const prior=recordsBeforeStudyDay(db.problems||{},date);
   const options={resumePlan,sprintOverride:overrides[sprintForDate(date).id],newProblem:new Date(date+'T12:00:00Z').getUTCDay()===0?null:selectNewLeetCode(date,allProblems,prior)};
-  const plan=fixed||twoQuestionPlan({date,tasks:getDailyTasks(date,options),priority:[]},db,date,prioritizeDueProblems(allProblems,prior,date),allProblems,resumePlan);
+  const base=fixed||twoQuestionPlan({date,tasks:getDailyTasks(date,options),priority:[]},db,date,prioritizeDueProblems(allProblems,prior,date),allProblems,resumePlan);
+  const plan=markDeferred(base,db,date);
   return {resumePlan,fixedTasks:getChecklistTasks(plan,light),isDone:(t)=>isDailyTaskDone(t,db,date)};
  };
  const dayDone=dayTasks.filter(t=>done(t)&&!t.optional).length;
@@ -90,7 +95,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
   const lesson=task?.microId?[...MICRO_CONCEPTS,...ENGINEERING_MICROS].find(x=>x.id===task.microId):task?.engineeringMicroId?ENGINEERING_MICROS.find(x=>x.id===task.engineeringMicroId):null;
   if(lesson&&selectedDay<=today){
    update(old=>{
-    old=preserveDailyPlan(old,selectedDay,snapshot);
+    old=preserveDailyPlan(old,selectedDay,baseSnapshot);
     const key=selectedDay+':'+lesson.id;
     const snapshots={...(old.microTodoSnapshots||{})};
     const records={...(old.microRecords||{})};
@@ -106,8 +111,9 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
    });
    return;
   }
-  update(old=>{const next=preserveDailyPlan(old,selectedDay,snapshot);return {...next,planChecks:{...(next.planChecks||{}),[id]:done}};});
+  update(old=>{const next=preserveDailyPlan(old,selectedDay,baseSnapshot);return {...next,planChecks:{...(next.planChecks||{}),[id]:done}};});
  };
+ const moveToBacklog=tasks=>{update(old=>tasks.reduce((next,t)=>deferTask(next,t,selectedDay,{today,allProblems,sectionSkills,resumePlan}),preserveDailyPlan(old,selectedDay,baseSnapshot)));};
  const moveDay=number=>setSelectedDay(day=>{const proposed=addStudyDays(day,number);return isInRange(proposed)?proposed:day});
  const jumpWeek=number=>setSelectedDay(day=>{const target=addStudyDays(day,number*7);return isInRange(target)?target:day});
  const setFocus=(field,value)=>updateObj('sprintOverrides',{[chosen.id]:{...(overrides[chosen.id]||{}),[field]:value}});
@@ -133,7 +139,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
  const stats=(sprint)=>{const count=planProgress(checks,sprint,lightDays,planOptions);return count};
  const showSkill=(sectionPage)=>{const sec=handbook.sections.find(s=>s.page===sectionPage)||handbook.sections.find(s=>s.page===63);onOpenSection(sec?.id)};
  const jobCard=<div className="sip-job-card"><div className="sip-job-top"><Flag tone="sky">Verified November 16, 2026</Flag><span>Official Google listing · not auto-refreshed</span></div><h4>{OFFICIAL_SWE_II.title}</h4><p>{OFFICIAL_SWE_II.locations}. Listed to remain open until at least <strong>Nov 27, 2026</strong>, subject to business needs. Check its live status before applying; there is no guarantee it stays open.</p><div className="sip-inline-actions"><a href={OFFICIAL_SWE_II.url} target="_blank" rel="noopener noreferrer">Review the official job <ExternalLink size={14}/></a><button onClick={()=>{setNewRole({...newRole,company:'Google',title:OFFICIAL_SWE_II.title,url:OFFICIAL_SWE_II.url,location:'New York, NY',deadline:'',status:'Watching'});setShowApplicationForm(true);setNotice('Draft populated. Verify the posting live before you save or submit anything.')}}>Add to my applications <Plus size={14}/></button></div></div>;
- return <section className="sip">
+ return <MotionConfig reducedMotion="user"><section className="sip">
   <Hero view={mode} onGoDaily={()=>onGoToDaily?.(isInRange(today)?today:start)}/>
   {notice&&<div className="sip-notice" role="status">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}
   {mode==='daily'?<div className="sip-column">
@@ -151,10 +157,12 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
      <p className="sip-muted">{selectedDay<=today?'Today’s assignments are locked. Checking a task or logging an attempt keeps the card here; future recall dates update separately.':'Preview · assignments are finalized when this day opens.'}</p>
      <div className="sip-day-progress"><Progress done={dayDone} total={dayTotal}/><span>{dayDone}/{dayTotal} completed</span></div>
      <div className="sip-light-row"><div><strong>{resumeDay?'December 24 comeback plan':resetDay?'Recalibrated daily plan':isSunday?'Sunday · your reset day':'Office-heavy day?'}</strong><small>{resumeDay?'One manageable coding task + ScreenScore. Java and AI are optional; previous checks and Dojo attempts stay unchanged.':resetDay?'Portfolio + one DSA focus. Past attempts stay in Dojo; no missed-day catch-up. Use light mode when work or travel is busy.':isSunday?'Just one concept recall and a tiny coding drill. Save new problems and long sessions for other days.':'Switch to a short concept + code checkpoint. Every family gets atomic lessons and ongoing recall.'}</small></div>{!isSunday&&<button className={isLight?'active':''} onClick={()=>updateObj('lightDays',{[selectedDay]:!isLight})}>{isLight?'Light mode ON':'Use light mode'}</button>}</div>
-     <div className="sip-task-list">{dayTasks.map(t=><div key={t.id} className={'sip-task '+(done(t)?'is-done':'')}>
-      <label><input type="checkbox" checked={!!done(t)} onChange={e=>setCheck(t.id,e.target.checked)}/><span className={'sip-task-icon '+(DOMAIN_STYLES[t.category]||'')}>{t.category==='review'?<RefreshCcw size={16}/>:t.category==='leetcode'?<Code2 size={16}/>:t.category==='project'?<GitBranch size={16}/>:t.category==='career'?<Target size={16}/>:t.category==='engineering'?<Layers3 size={16}/>:<BookOpen size={16}/>}</span><span className="sip-task-detail"><strong>{t.label}{t.optional?' · optional':''}</strong><small>{t.detail}</small><span className="sip-task-meta"><Clock3 size={12}/> {t.minutes} min · {t.category}</span></span></label>
+     <div className="sip-task-list">{dayTasks.map(t=><motion.div layout key={t.id} className={'sip-task '+(done(t)?'is-done':'')}>
+      <label><input type="checkbox" checked={!!done(t)} disabled={!!t.deferred} onChange={e=>setCheck(t.id,e.target.checked)}/><span className={'sip-task-icon '+(DOMAIN_STYLES[t.category]||'')}>{t.category==='review'?<RefreshCcw size={16}/>:t.category==='leetcode'?<Code2 size={16}/>:t.category==='project'?<GitBranch size={16}/>:t.category==='career'?<Target size={16}/>:t.category==='engineering'?<Layers3 size={16}/>:<BookOpen size={16}/>}</span><span className="sip-task-detail"><strong>{t.label}{t.deferred?' · moved to backlog':t.optional?' · optional':''}</strong><small>{t.deferred?(t.deferredTo?"Reserved for "+readable(t.deferredTo):"Waiting for an available day"):t.carriedFrom?"Carried from "+readable(t.carriedFrom)+" · "+t.detail:t.detail}</small><span className="sip-task-meta"><Clock3 size={12}/> {t.minutes} min · {t.category}</span></span></label>
       {(t.problemId||t.sectionPage||t.skillId)&&<div className="sip-task-helpers">{t.problemId&&<button onClick={()=>onOpenProblem(t.problemId)}>Open problem #{t.problemId} <ChevronRight size={13}/></button>}{t.sectionPage&&<button onClick={()=>showSkill(t.sectionPage)}>Open tech lesson <ChevronRight size={13}/></button>}{t.skillId&&<button onClick={()=>{const s=handbook.sections.find(x=>x.skills.some(z=>z.id===t.skillId));onOpenSection(s?.id)}}>Review micro-skill <ChevronRight size={13}/></button>}</div>}
-     </div>)}</div>
+      {!done(t)&&!t.deferred&&selectedDay<=today&&<button type="button" className="bs-defer" onClick={()=>moveToBacklog([t])}>Move to backlog ↗</button>}
+     </motion.div>)}</div>
+     {selectedDay<=today&&dayTasks.some(t=>!t.optional&&!done(t)&&!t.deferred)&&<button className="bs-secondary" onClick={()=>moveToBacklog(dayTasks.filter(t=>!t.optional&&!done(t)&&!t.deferred))}>Move all unfinished essentials to backlog</button>}
      <p className="sip-honesty">Topic reviews are checklist reminders, not question cards. Ticking one schedules its next reminder without claiming GREEN. Log independent LeetCode attempts in the Dojo.</p>
     </div>
     <aside className="sip-side-stack">
@@ -170,6 +178,7 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
       </div>
     </aside>
    </div>
+   <CarryBoard db={db} update={update} today={today} allProblems={allProblems} sectionSkills={sectionSkills} resumePlan={resumePlan} onDay={setSelectedDay}/>
    <div className="sip-panel"><div className="sip-panel-top"><div><span className="sip-eyebrow">MONDAY TO SUNDAY</span><h3>See your whole week at once</h3></div><span className="sip-muted">A balanced mix every week · weekly tech focus rotates</span></div><div className="sip-week-strip">{weekDates.map((date,i)=>{const d=getDailyTasks(date,{...planOptions(date),light:lightDays[date]});const done=d.filter(t=>isDailyTaskDone(t,db,date)&&!t.optional).length,total=d.filter(t=>!t.optional).length;return <button key={date} className={'sip-week-day '+(selectedDay===date?'is-selected':'')+(total>0&&done===total?' is-complete':'')} onClick={()=>setSelectedDay(date)}><span>{weekdays[i]}</span><strong>{date.slice(-2)}</strong><small>{resumePlan.days[date]?.title||resumePlan.history[date]?.title||recalibratedDay(date)?.title||microLessonForDate(date)?.title||NOVEMBER_DAILY[date]?.title||DAY_ROLE[i][0]}</small><Progress done={done} total={total}/><i>{total?done+'/'+total:resumePlan.history[date]?'Moved forward':'Rest / optional'}</i></button>})}</div>
    </div>
    <div className="sip-panel"><div className="sip-panel-top"><div><span className="sip-eyebrow">PRACTICE ASSIGNMENTS</span><h3>This week's LeetCode ladder</h3></div><span className="sip-muted">Your week’s Java DSA + SQL question assignments</span></div><div className="sip-problem-grid">{questions.map((p,i)=><div key={p.plannedDate+':'+p.id} className="sip-problem-card"><div><Flag tone={i===0?'pink':'sky'}>{short(p.plannedDate)+' · '+(p.plannedOptional?'OPTIONAL PREVIEW':p.language==='SQL'?'SQL':'JAVA')}</Flag><span>#{p.id}</span></div><strong>{p.title}</strong><small>{p.pattern}{p.plannedDone?' · Completed':''}</small><button onClick={()=>onOpenProblem(p.id)}>Practice / review <ChevronRight size={14}/></button></div>)}</div>{resetWeek&&<p className="sip-muted">HashMap and HashSet are the next high-transfer foundations, not a verified official Google frequency ranking. <a href="https://leetcode.com/discuss/post/6784461/just-finished-tagging-real-google-interv-j6iz/" target="_blank" rel="noopener noreferrer">Candidate-reported pattern analysis</a>. Build from Easy recall to guided and then independent Mediums; do not copy solutions.</p>}<p className="sip-muted">On fourth-week consolidations, these are re-solves—not a requirement to learn three new patterns. Sundays stay light: due LeetCode reattempts remain visible in the Dojo but are not required on your reset day.</p></div>
@@ -203,5 +212,6 @@ export default function SWEIntegratedPlanner({mode='daily',db,update,allProblems
    </div>
    <div className="sip-panel"><span className="sip-eyebrow">AN EVIDENCE-BASED STUDY LOOP</span><h3>Why the plan deliberately repeats</h3><div className="sip-loop-grid"><div><RefreshCcw size={21}/><strong>Daily recall</strong><p>10–15 minutes at the start of sessions. RED resets sooner; YELLOW gets more practice.</p></div><div><Code2 size={21}/><strong>14-day blank-file redo</strong><p>Every other Sunday, re-solve older LeetCode problems without notes or copying.</p></div><div><Layers3 size={21}/><strong>Weekly tech rotation</strong><p>SQL one week, OOP next, then Spring/HTTP, testing, networking and systems.</p></div><div><GitBranch size={21}/><strong>One real weekly artifact</strong><p>Write a query, design an API, add tests, deploy code or improve the portfolio.</p></div><div><BookOpen size={21}/><strong>Four-week consolidation</strong><p>One new atomic concept each day; periodic sessions emphasize one due concept, never a large family dump.</p></div><div><GraduationCap size={21}/><strong>Application checkpoints</strong><p>Read requirements weekly, build relationships early, and act when both fit and evidence align.</p></div></div></div>
   </div>}
- </section>;
+ </section></MotionConfig>;
 }
+

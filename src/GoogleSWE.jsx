@@ -9,6 +9,8 @@ import FlowerBouquet from './ThemeDoodles.jsx';
 import {RetroDecor,RetroGoogleWordmark} from './RetroDecor.jsx';
 import {GoogleEditorialShelf,RetroLaptopArt,StudioRibbon} from './EditorialStudio.jsx';
 import SWEIntegratedPlanner from './SWEIntegratedPlanner.jsx';
+import GoogleFlightDeck from './GoogleFlightDeck.jsx';
+import {markDeferred} from './sweCarryPlan.js';
 import SWELeetCodeDojo from './SWELeetCodeDojo.jsx';
 import SWEMicroLab from './SWEMicroLab.jsx';
 import {EXTRA_QUESTIONS} from './sweQuestionBank.js';
@@ -136,7 +138,8 @@ export default function GoogleSWE(){
     setDb(withResumeBaseline({...INITIAL(),...val}));setNotice('Your backup has been restored.');
    }catch(e){setNotice('Import failed: '+e.message)}
  }
- const reviewTask=todayPlan.tasks.find(t=>t.id===todayPlan.priority[0]?.taskId)||todayPlan.tasks.find(t=>t.category==='leetcode'&&t.problemId&&!t.optional);
+ const shownToday=markDeferred(todayPlan,db,today);
+ const reviewTask=shownToday.tasks.find(t=>t.id===shownToday.priority[0]?.taskId)||shownToday.tasks.find(t=>t.category==='leetcode'&&t.problemId&&!t.optional&&!t.deferred);
  const reviewSuggestion=allProblems.find(p=>String(p.id)===String(reviewTask?.problemId));
  const reviewFinished=reviewTask&&isDailyTaskDone(reviewTask,db,today);
  const setProblemNote=()=>{if(!currentlySelected)return;update(old=>({problems:{...old.problems,[currentlySelected.id]:{...(old.problems[currentlySelected.id]||{}),notes:noteDraft.slice(0,2000)}}}));setSavedNoteId(String(currentlySelected.id));setNotice('Your reflection has been saved locally.')};
@@ -145,6 +148,7 @@ export default function GoogleSWE(){
  const totalProjects=PROJECT_PLAN.reduce((n,p)=>n+p.deliverables.length,0),projectsDone=Object.values(db.projectDone).filter(Boolean).length;
  const totalRoadmap=ROADMAP.reduce((n,r)=>n+r.themes.length,0),roadmapDone=Object.values(db.roadmapDone).filter(Boolean).length;
  const tabList=[
+  {key:'launch',label:'Interview passport',icon:Flame},
   {key:'plan',label:'Day-by-day plan',icon:CalendarClock},
   {key:'journey',label:'Hawk-eye roadmap',icon:Workflow},
   {key:'dashboard',label:'Progress snapshot',icon:Flower2},
@@ -184,6 +188,8 @@ export default function GoogleSWE(){
    <div className="swe-actions"><button className="swe-button" onClick={exportFile}><Download size={15}/> Export study backup</button><label className="swe-button swe-outline"><Upload size={15}/> Restore backup<input ref={fileRef} type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importFile(f);e.target.value=''}}/></label><button className="swe-button swe-danger" onClick={()=>{if(window.confirm('Clear only the SWE prep progress on this browser?')){setDb(withResumeBaseline(INITIAL()));setNotice('SWE progress reset. Your wellness and Money Garden data are unchanged.')}}}><Trash2 size={14}/> Reset SWE progress</button></div>
    <p className="swe-muted">This is separate from the wellness checkboxes and Money Garden. No LeetCode account integration or hidden Google hiring score is implied. Do not paste proprietary employer code or interview NDA information into this public website.</p>
   </div>}
+  {tab==='launch'&&<GoogleFlightDeck db={db} update={update} today={today} onPlan={()=>{setPlanDay(today);setTab('plan')}} onJourney={()=>setTab('journey')} onDojo={()=>setTab('leetcode')} onInterviewLab={()=>setTab('interviews')}/>}
+  {tab==='plan'&&<div className="bs-quick-launch"><span>✦ Your next deadline</span><strong>{(db.interviewPipeline||[]).filter(i=>['Planned','Booked'].includes(i.stage)&&i.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]?.date||'Make practice real'}</strong><button className="bs-primary" onClick={()=>setTab('launch')}>Open interview passport ↗</button></div>}
   {(tab==='plan'||tab==='journey')&&<SWEIntegratedPlanner
     mode={tab==='plan'?'daily':'horizon'}
     db={db} update={update} allProblems={allProblems} today={today} initialDay={planDay}
@@ -258,3 +264,4 @@ export default function GoogleSWE(){
   <footer className="swe-footer"><span>✿ Inspired by your 99-page SWE Glow-Up handbook · micro-level practice, not a hiring guarantee</span><span><a href="https://www.google.com/about/careers/applications/" target="_blank" rel="noopener noreferrer">Google Careers <ExternalLink size={12}/></a> <span>·</span> Private browser progress</span></footer>
  </section>;
 }
+
