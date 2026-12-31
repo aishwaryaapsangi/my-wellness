@@ -11,7 +11,7 @@ test('My Day and SWE Glow-Up are not blank', async({page})=>{
  console.log('ROUTE_DIAGNOSTIC',page.url(),'section',await page.locator('.app-shell').getAttribute('data-section').catch(()=>null),'body',String(await page.locator('body').innerText()).slice(0,750));
  await expect(page.locator('.swe-prep')).toBeVisible();
  await expect(page.getByText('from learning')).toBeVisible();
- await expect(page.getByText('your career,')).toBeVisible();
+ await expect(page.locator('.sip-main-day')).toBeVisible();
  await expect(page.locator('.sip-task')).toHaveCount(await page.locator('.sip-task').count());
  expect(errors,'Uncaught browser exceptions:\n'+errors.join('\n\n')).toEqual([]);
 });
@@ -23,9 +23,11 @@ test('SWE tabs, daily calendar, and LeetCode problem render',async({page})=>{
  await page.waitForTimeout(800);
  console.log('ROUTE_DIAGNOSTIC',page.url(),'section',await page.locator('.app-shell').getAttribute('data-section').catch(()=>null),'body',String(await page.locator('body').innerText()).slice(0,750));
  await expect(page.locator('.swe-prep')).toBeVisible();
+ await page.getByRole('button',{name:'Study tools',exact:true}).click();
  await page.getByRole('button',{name:/Hawk-eye roadmap/}).click();
  await expect(page.getByText('what matters each month')).toBeVisible();
- await page.locator('.swe-tabs').getByRole('button',{name:'LeetCode dojo',exact:true}).click();
+ await page.getByRole('button',{name:'Study tools',exact:true}).click();
+ await page.getByRole('button',{name:/LeetCode dojo/}).click();
  await expect(page.getByText('your LeetCode')).toBeVisible();
  await expect(page.locator('.sld-problem').first()).toBeVisible();
  expect(errors,'Uncaught browser exceptions:\n'+errors.join('\n\n')).toEqual([]);
@@ -38,6 +40,7 @@ test('daily recall stays a plain to-do while the optional concept library remain
  await expect(page.locator('.sip-task-list')).toBeVisible();
  await expect(page.locator('.sml-daily')).toHaveCount(0);
  await expect(page.locator('.sip-task').first()).toBeVisible();
+ await page.getByRole('button',{name:'Study tools',exact:true}).click();
  await page.getByRole('button',{name:/Concept memory garden/}).click();
  await expect(page.locator('.sml-library')).toBeVisible();
  await expect(page.locator('.sml-list-item').first()).toBeVisible();
@@ -62,10 +65,11 @@ test('editorial studio cards navigate without replacing existing app tools',asyn
  expect(new Set(layout.backgrounds).size).toBe(1);
  await page.locator('.studio-tile--blue').click();
  await expect(page.locator('.swe-prep')).toBeVisible();
- await expect(page.locator('.google-editorial-shelf')).toBeVisible();
- await page.locator('.google-shelf-card--blue').click();
+ await expect(page.locator('.atlas-nav')).toBeVisible();
+ await page.getByRole('button',{name:'Study tools',exact:true}).click();
+ await page.getByRole('button',{name:/LeetCode dojo/}).click();
  await expect(page.locator('.sld-problem').first()).toBeVisible();
- await page.locator('.google-shelf-card--yellow').click();
+ await page.locator('.atlas-nav').getByRole('button',{name:'Today',exact:true}).click();
  await expect(page.locator('.sip-task-list')).toBeVisible();
 });
 
@@ -91,15 +95,11 @@ test('Home uses one painted hero and three code-built minimal card illustrations
  });
  expect(overlap).toBe(false);
  await page.goto('/my-wellness/#google-swe',{waitUntil:'domcontentloaded'});
- const scene=page.locator('.swe-hero img.swe-nyc-scene');
- const roadmap=page.locator('.swe-hero img.swe-journey-map');
- const clouds=page.locator('.swe-hero img.swe-nyc-clouds');
- await expect(scene).toBeVisible();
- await expect(roadmap).toBeVisible();
- await expect(clouds).toBeVisible();
- await expect(page.locator('.swe-hero img.pastel-swe-art')).toHaveCount(0);
- await expect.poll(()=>scene.evaluate(el=>el.complete&&el.naturalWidth>=1100)).toBe(true);
- await expect.poll(()=>roadmap.evaluate(el=>el.complete&&el.naturalWidth>=1100)).toBe(true);
+ await expect(page.locator('.atlas-hero-scenes .ve-photo')).toHaveCount(3);
+ await expect(page.locator('.atlas-hero-scenes .ve-photo').first()).toBeVisible();
+ const art=await page.locator('.atlas-hero-scenes .ve-photo').first().evaluate(el=>getComputedStyle(el).backgroundImage);
+ expect(art).toContain('study-atlas.webp');
+ expect((await page.request.get('/my-wellness/art/study-atlas.webp')).ok()).toBe(true);
  await expect(page.locator('.swe-tabs')).toBeVisible();
 });
 
@@ -127,7 +127,7 @@ test('wellness hero and little rituals ribbon are Home-only; finance and Google 
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
  await page.locator('.nav-links').getByRole('button',{name:/SWE Glow-Up/}).click();
  await expect(page.locator('.app-shell')).toHaveAttribute('data-section','swe');
- await expect(page.locator('.swe-hero')).toBeVisible();
+ await expect(page.locator('.atlas-hero')).toBeVisible();
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
 });
 
@@ -266,7 +266,7 @@ test('daily checklist keeps Remove Element after checking, recording recall, and
  await task.getByRole('button',{name:'Open problem #27'}).click();
  await expect(page.locator('.sld-rating.green')).toBeVisible();
  await page.locator('.sld-rating.green').click();
- await page.locator('.swe-tabs').getByRole('button',{name:'Day-by-day plan',exact:true}).click();
+ await page.locator('.swe-tabs').getByRole('button',{name:'Today',exact:true}).click();
  await expect(task.locator('input[type=checkbox]')).toBeChecked();
  expect(await page.locator('.sip-task-detail strong').allTextContents()).toEqual(labels);
  await page.reload();
@@ -389,7 +389,8 @@ test('2027 career passport records a practice interview and keeps daily tasks st
  await expect(page.locator('.sip-task-list')).toContainText('moved to backlog');
  await expect(page.locator('.sip-task')).toHaveCount(count);
  await expect(page.locator('.bs-backlog')).toContainText(title.replace(' · optional',''));
- await page.locator('.swe-tabs').getByRole('button',{name:'Interview passport',exact:true}).click();
+ await page.getByRole('button',{name:'Study tools',exact:true}).click();
+ await page.getByRole('button',{name:/Interview passport/}).click();
  await page.getByRole('button',{name:'＋ Add an interview',exact:true}).click();
  await page.getByLabel('Company / practice partner').fill('Peer practice');
  await page.getByLabel('Interview date').fill('2027-01-08');
@@ -397,7 +398,8 @@ test('2027 career passport records a practice interview and keeps daily tasks st
  await expect(page.locator('.bs-next')).toContainText('Peer practice');
  await expect(page.locator('.bs-next')).toContainText('8 days');
  await page.reload();
- await page.locator('.swe-tabs').getByRole('button',{name:'Interview passport',exact:true}).click();
+ await page.getByRole('button',{name:'Study tools',exact:true}).click();
+ await page.getByRole('button',{name:/Interview passport/}).click();
  await expect(page.locator('.bs-next')).toContainText('Peer practice');
  expect(errors).toEqual([]);
 });
@@ -431,12 +433,15 @@ test('custom personal systems count only logged actions, linked memories and med
  expect(errors).toEqual([]);
 });
 
-test('readiness jars, sprint backlog and outreach keep real records',async({page})=>{
+test('illustrated study map, sprint backlog and outreach keep real records',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-12-31T12:00:00'));
  await page.goto('/my-wellness/#google-swe',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.atlas-nav .atlas-nav-dest')).toHaveCount(4);
+ await page.getByRole('button',{name:'Study map',exact:true}).click();
  await page.getByRole('button',{name:/DSA foundations/}).click();
- await page.locator('.cb-group summary').filter({hasText:'Complexity & correctness'}).click();
+ await page.getByRole('button',{name:/Complexity & correctness/}).click();
  await page.getByRole('button',{name:'Big-O time and space: Independent',exact:true}).click();
+ await page.getByRole('button',{name:'Close detail'}).click();
  await expect(page.getByRole('button',{name:/DSA foundations/})).toContainText('1/');
  await page.locator('.swe-tabs').getByRole('button',{name:'Sprint & backlog'}).click();
  await expect(page.locator('.cb-kanban')).toBeVisible();
@@ -450,6 +455,7 @@ test('readiness jars, sprint backlog and outreach keep real records',async({page
  await page.getByRole('button',{name:'Add role',exact:true}).click();
  await expect(page.locator('.cb-tracker-list').first()).toContainText('Test SWE role');
  await page.reload();
+ await page.getByRole('button',{name:'Study map',exact:true}).click();
  await expect(page.getByRole('button',{name:/DSA foundations/})).toContainText('1/');
  await page.locator('.swe-tabs').getByRole('button',{name:'Sprint & backlog'}).click();
  await page.getByRole('tab',{name:/Backlog/}).click();
@@ -458,18 +464,23 @@ test('readiness jars, sprint backlog and outreach keep real records',async({page
 test('2027 intentions, monthly systems, and notes survive reload',async({page})=>{
  await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:'My 2027 intentions'})).toBeVisible();
- await page.getByRole('button',{name:/Jan 01/}).click();
+ await page.getByRole('button',{name:'Monthly scrapbook',exact:true}).click();
+ await page.getByRole('button',{name:'January 01',exact:true}).click();
  await page.getByLabel('Monthly intention').fill('Find my rhythm');
+ await page.getByRole('button',{name:'Add system',exact:true}).click();
  await page.getByLabel('Micro system action').fill('Read ten minutes');
  await page.getByLabel('Micro system cue').fill('After tea');
- await page.getByRole('button',{name:/Add system/}).click();
+ await page.getByRole('button',{name:'Save system',exact:true}).click();
  await page.getByRole('button',{name:'Log rep: Read ten minutes'}).click();
+ await page.getByRole('button',{name:'Journal',exact:true}).click();
  await page.getByLabel('Monthly journal notes').fill('One day at a time.');
  await page.getByRole('button',{name:/Use my voice/}).click();
  await expect(page.getByText(/Dictation appends editable text/)).toBeVisible();
  await page.reload();
- await page.getByRole('button',{name:/Jan 01/}).click();
+ await page.getByRole('button',{name:'Monthly scrapbook',exact:true}).click();
+ await page.getByRole('button',{name:'January 01',exact:true}).click();
  await expect(page.getByLabel('Monthly intention')).toHaveValue('Find my rhythm');
- await expect(page.getByLabel('Monthly journal notes')).toHaveValue('One day at a time.');
  await expect(page.locator('.yg-reps')).toContainText('1/4');
+ await page.getByRole('button',{name:'Journal',exact:true}).click();
+ await expect(page.getByLabel('Monthly journal notes')).toHaveValue('One day at a time.');
 });

@@ -20,6 +20,7 @@ import {resumeBaseline,buildDec24Resume} from './sweRecalibration.js';
 import {buildStudyDayPlan,savedDailyPlan,preserveDailyPlan,isDailyTaskDone} from './sweDailyChecklist.js';
 
 import {CareerReadiness,CareerOutreach} from './CareerReadiness.jsx';
+import GoogleNavigator from './GoogleNavigator.jsx';
 const STORAGE='bloom-google-swe-prep-v1';
 const REVIEWS=['red','yellow','green','mock'];
 const SKILL_LEVELS=[{value:0,label:'Unknown'},{value:1,label:'Recognize'},{value:2,label:'Apply'},{value:3,label:'Independent'},{value:4,label:'Mock ready'}];
@@ -148,20 +149,6 @@ export default function GoogleSWE(){
  const daysToTarget=daysUntil(db.targetDate,today);
  const totalProjects=PROJECT_PLAN.reduce((n,p)=>n+p.deliverables.length,0),projectsDone=Object.values(db.projectDone).filter(Boolean).length;
  const totalRoadmap=ROADMAP.reduce((n,r)=>n+r.themes.length,0),roadmapDone=Object.values(db.roadmapDone).filter(Boolean).length;
- const tabList=[
-  {key:'sprint',label:'Sprint & backlog',icon:Workflow},
-  {key:'outreach',label:'Roles & outreach',icon:Target},
-  {key:'launch',label:'Interview passport',icon:Flame},
-  {key:'plan',label:'Day-by-day plan',icon:CalendarClock},
-  {key:'journey',label:'Hawk-eye roadmap',icon:Workflow},
-  {key:'dashboard',label:'Progress snapshot',icon:Flower2},
-  {key:'leetcode',label:'LeetCode dojo',icon:Code2},
-  {key:'micro',label:'Concept memory garden',icon:BookOpen},
-  {key:'skills',label:'Java + DSA',icon:BrainCircuit},
-  {key:'engineering',label:'Tech + engineering',icon:Layers3},
-  {key:'projects',label:'Projects + portfolio',icon:BookOpen},
-  {key:'interviews',label:'Interview lab',icon:Timer}
- ];
  const title=(name,sub)=><div className="swe-subhead"><h3>{name}</h3><p>{sub}</p></div>;
  const skillSection=(section)=>{const result=sectionCompletion(section,db);return <div key={section.id} className="swe-section-progress"><div><strong>{section.title}</strong><small>{result.done}/{result.total} independent · handbook p.{section.page}</small></div><BarLine value={result.done} max={result.total}/></div>};
  const renderLesson=(section)=>{
@@ -182,9 +169,8 @@ export default function GoogleSWE(){
    </div>
  };
  return <section className="swe-prep" aria-label="Google SWE preparation studio">
-  <div className="swe-hero retro-swe-cover"><div className="swe-hero-art" aria-hidden="true">✿ <span>✧</span> ♡</div><RetroDecor variant="google"/><div className="swe-hero-copy"><span className="swe-kicker">✳ THE GOOGLE SWE GLOW-UP · YOUR ENGINEERING ERA</span><RetroGoogleWordmark/><h2>from learning <em>to leading.</em> <span>✦</span></h2><p>A thoughtful little command center for Java, LeetCode, full-stack engineering and your Google SWE II → SWE III full-stack journey. Small, independent wins count.</p><div className="swe-hero-bottom"><Pill tone="dark"><Target size={13}/> SWE II · SWE III stretch</Pill><Pill>Goal: May 31, 2027 readiness gate</Pill><Pill>Java first · no copying</Pill></div><img className="swe-journey-map" src={`${import.meta.env.BASE_URL}art/google-swe-roadmap.webp`} width="1300" height="428" alt="Roadmap from DSA to Projects, System Design, Behavioral interviews, and Google" decoding="async" /></div><div className="swe-nyc-visual" aria-hidden="true"><img className="swe-nyc-scene" src={`${import.meta.env.BASE_URL}art/google-swe-nyc-scene.webp`} width="1200" height="900" alt="" decoding="async" /><img className="swe-nyc-clouds" src={`${import.meta.env.BASE_URL}art/google-swe-clouds.webp`} width="1200" height="400" alt="" decoding="async" /></div></div><StudioRibbon variant="google"/><GoogleEditorialShelf onTab={next=>{setTab(next);setNotice("")}}/>
-  <CareerReadiness db={db} update={update} today={today} allProblems={allProblems} onGo={setTab}/>
-  <nav className="swe-tabs" aria-label="Google SWE study sections">{tabList.map(({key,label,icon:Icon})=><button key={key} type="button" className={tab===key?'active':''} onClick={()=>{setTab(key);setNotice('')}}><Icon size={15}/>{label}</button>)}<button className="swe-settings-link" onClick={()=>setShowSettings(v=>!v)} title="Preferences and backup"><Settings2 size={16}/><span>Settings</span></button></nav>
+  <GoogleNavigator tab={tab} onTab={next=>{setTab(next);setNotice('')}} onSettings={()=>setShowSettings(v=>!v)} plannedDone={shownToday.tasks.filter(t=>!t.optional&&isDailyTaskDone(t,db,today)).length} plannedTotal={shownToday.tasks.filter(t=>!t.optional).length} targetDate={db.targetDate}/>
+  {tab==='readiness'&&<CareerReadiness db={db} update={update} today={today} allProblems={allProblems} onGo={setTab}/>}
   {notice&&<div className="swe-toast" role="status">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss message"><X size={14}/></button></div>}
   {showSettings&&<div className="swe-paper swe-settings">
    {title('Make the plan yours','Dates and progress are editable. Records stay in this browser; backups stay with you.')}
