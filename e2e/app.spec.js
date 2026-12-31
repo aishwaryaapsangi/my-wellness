@@ -357,3 +357,21 @@ test('wellness log shares water with daily planner, stores care and books with l
  await expect(page.locator('.water-widget')).toContainText('6');
  expect(errors).toEqual([]);
 });
+
+test('mobile life journal remains usable and phone tilt is optional',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'maxTouchPoints',{value:1,configurable:true});
+  Object.defineProperty(window,'DeviceOrientationEvent',{value:class extends Event{static async requestPermission(){return 'denied';}},configurable:true});
+ });
+ await page.goto('/my-wellness/#side-gigs',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.lj-jar')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.getByRole('button',{name:'Enable phone tilt'}).click();
+ await expect(page.getByRole('status')).toContainText('Drag the jar instead');
+ await page.goto('/my-wellness/#wellness',{waitUntil:'domcontentloaded'});
+ await expect(page.getByRole('button',{name:'Open my books corner'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.getByRole('button',{name:'Open my books corner'}).click();
+ await expect(page.getByRole('heading',{name:/Books corner/})).toBeInViewport();
+});
