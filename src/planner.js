@@ -550,7 +550,7 @@ export function scheduledItems(tasks,date,state={}){
     const steps=plans.map(p=>`${p.time?`${eventDisplayTime(p.time)} · `:''}${p.title}${p.place?` at ${p.place}`:''}${p.note?` — ${p.note}`:''}`);
     const index=items.findIndex(t=>t.id==='weekend-connection');
     if(index>=0){items[index]={...items[index],readOnlyDetails:true,time:eventDisplayTime(plans[0].time)||items[index].time,subtitle:`${plans.length} saved plan${plans.length===1?'':'s'} for today · ${plans.map(p=>p.title).join(' + ')}`,steps:[...steps,'Show up as yourself, allow flexibility, and enjoy your time.']};}
-    else items.push({id:'social-plans-for-date',phase:'after',title:`My social plans · ${plans.length} today`,tag:'mind',subtitle:plans.map(p=>p.title).join(' + '),schedule:{type:'days',days:[weekday(date)]},steps:[...steps,'You can edit these plans in Mind & social.'],time:eventDisplayTime(plans[0].time)||'3:00 PM',readOnlyDetails:true,note:'Local to your browser; no invitations are sent.',icon:'heart'});
+    else items.push({id:'social-plans-for-date',phase:'after',title:`My social plans · ${plans.length} today`,tag:'mind',subtitle:plans.map(p=>p.title).join(' + '),schedule:{type:'days',days:[weekday(date)]},steps:[...steps,'You can edit these plans in A year of side gigs, under future plans.'],time:eventDisplayTime(plans[0].time)||'3:00 PM',readOnlyDetails:true,note:'Local to your browser; no invitations are sent.',icon:'heart'});
   }
   return items.sort((a,b)=>timeValue(a.time)-timeValue(b.time)||a.id.localeCompare(b.id));
 }
@@ -576,3 +576,4 @@ export function periodProgress(tasks,state={},asOf=keyOf(new Date())){
  const percent=scheduled?Number((100*completed/scheduled).toFixed(1)):0;
  return {completed,scheduled,percent,daysElapsed:elapsedPeriodDates(asOf).length,daysTotal:days.length,activeDays:days.filter(d=>d.completed>0).length,days};
 }
+

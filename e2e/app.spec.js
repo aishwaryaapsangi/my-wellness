@@ -119,7 +119,7 @@ test('wellness hero and little rituals ribbon are Home-only; finance and Google 
  await expect(page.locator('.app-shell')).toHaveAttribute('data-section','calendar');
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
  await expect(page.locator('.studio-ribbon--rose')).toHaveCount(0);
- await page.locator('.nav-links').getByRole('button',{name:'Mind & social'}).click();
+ await page.locator('.nav-links').getByRole('button',{name:'A year of side gigs'}).click();
  await expect(page.locator('.app-shell')).toHaveAttribute('data-section','social');
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
  await page.locator('.nav-links').getByRole('button',{name:/Money Garden/}).click();
@@ -273,4 +273,87 @@ test('daily checklist keeps Remove Element after checking, recording recall, and
  await expect(task.locator('input[type=checkbox]')).toBeChecked();
  expect(await page.locator('.sip-task-detail strong').allTextContents()).toEqual(labels);
  await expect(page.locator('.sip-review-link').filter({hasText:'#27 Remove Element'})).toContainText('Completed for this day');
+});
+
+
+test('2027 evening postcard retains the old note and morning intentions, flips and persists',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{if(!localStorage.getItem('bloomandbalance-v2'))localStorage.setItem('bloomandbalance-v2',JSON.stringify({notes:{'2027-01-02':'Existing private note'},intentions:{'2027-01-02':{intention:'Stay present',todos:[]}},hydration:{'2027-01-02':3}}))});
+ await page.goto('/my-wellness/',{waitUntil:'domcontentloaded'});
+ await expect(page.getByText('January 2', {exact:false}).first()).toBeVisible();
+ await expect(page.getByLabel('My intention for today')).toHaveValue('Stay present');
+ await expect(page.getByLabel('Journal notes for selected date')).toHaveValue('Existing private note');
+ await page.getByLabel('Postcard title').fill('A lovely beginning');
+ await page.getByLabel('Journal notes for selected date').fill('A day worth keeping.');
+ await page.getByRole('button',{name:'Blue sky',exact:true}).click();
+ await page.getByRole('button',{name:'Flip postcard to read the letter'}).click();
+ await expect(page.locator('.lj-postcard')).toHaveClass(/is-flipped/);
+ await expect(page.locator('.lj-letter-preview')).toContainText('A day worth keeping.');
+ await page.reload();
+ await expect(page.getByLabel('Journal notes for selected date')).toHaveValue('A day worth keeping.');
+ await expect(page.getByLabel('Postcard title')).toHaveValue('A lovely beginning');
+ await expect(page.getByRole('button',{name:'Blue sky',exact:true})).toHaveAttribute('aria-pressed','true');
+ expect(errors).toEqual([]);
+});
+
+test('memory jar saves categorized entries, shakes, opens and filters them across reloads',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/my-wellness/#side-gigs',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.app-shell')).toHaveAttribute('data-section','social');
+ await page.getByLabel('What happened?').fill('Baked lemon cake');
+ await page.getByLabel('Kind of moment').selectOption('baking');
+ await page.getByLabel('The story').fill('Shared it with a friend.');
+ await page.getByRole('button',{name:/Drop into my jar/}).click();
+ await expect(page.getByRole('button',{name:'Open memory: Baked lemon cake'})).toBeVisible();
+ await page.getByRole('button',{name:'Shake jar'}).click();
+ await page.getByRole('button',{name:'Open memory: Baked lemon cake'}).click();
+ await expect(page.locator('.lj-selected-memory')).toContainText('Shared it with a friend.');
+ await page.getByLabel('Memory category filter').selectOption('travel');
+ await expect(page.getByRole('button',{name:'Open memory: Baked lemon cake'})).toHaveCount(0);
+ await page.getByLabel('Memory category filter').selectOption('all');
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Open memory: Baked lemon cake'})).toBeVisible();
+ await page.getByRole('button',{name:'Open memory: Baked lemon cake'}).click();
+ await page.getByRole('button',{name:'Edit memory'}).click();
+ await page.getByLabel('What happened?').fill('Lemon cake with friends');
+ await page.getByRole('button',{name:/Save changes/}).click();
+ await expect(page.getByRole('button',{name:'Open memory: Lemon cake with friends'})).toBeVisible();
+ expect(errors).toEqual([]);
+});
+
+test('wellness log shares water with daily planner, stores care and books with local covers',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/my-wellness/#wellness',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.app-shell')).toHaveAttribute('data-section','wellness');
+ await page.getByLabel('Glasses of water',{exact:true}).fill('6');
+ await page.getByLabel('Steps today').fill('6200');
+ await page.getByLabel('Screen time (hours)').fill('3.5');
+ await page.getByRole('button',{name:'Skincare',exact:false}).click();
+ await page.getByLabel('Something else I did').fill('Made tea for myself');
+ await page.locator('.lj-custom-care').getByRole('button',{name:/Add/}).click();
+ await page.getByLabel('Book title').fill('The garden book');
+ await page.getByLabel('Author',{exact:true}).fill('A. Writer');
+ await page.getByLabel('Pages read').fill('40');
+ await page.getByLabel('Total pages').fill('100');
+ await page.getByLabel('Upload book cover').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGN4ufsIEDGgUACYiw5xK/qdkwAAAABJRU5ErkJggg==','base64')});
+ await expect(page.locator('.lj-cover-uploader img')).toBeVisible();
+ await page.getByRole('button',{name:'Save book to shelf'}).click();
+ await expect(page.getByRole('button',{name:'Open book: The garden book'})).toContainText('40% read');
+ await page.reload();
+ await expect(page.getByLabel('Glasses of water',{exact:true})).toHaveValue('6');
+ await expect(page.getByLabel('Steps today')).toHaveValue('6200');
+ await expect(page.getByLabel('Screen time (hours)')).toHaveValue('3.5');
+ await expect(page.getByRole('button',{name:'Skincare',exact:false})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByText('Made tea for myself',{exact:false}).first()).toBeVisible();
+ await expect(page.getByRole('button',{name:'Open book: The garden book'}).locator('img')).toBeVisible();
+ await page.getByRole('button',{name:'Open book: The garden book'}).click();
+ await page.getByLabel('Reading status').selectOption('finished');
+ await page.getByRole('button',{name:'Save book changes'}).click();
+ await expect(page.getByRole('button',{name:'Open book: The garden book'})).toContainText('Finished');
+ await page.getByRole('button',{name:'Home',exact:true}).click();
+ await expect(page.locator('.water-widget')).toContainText('6');
+ expect(errors).toEqual([]);
 });
