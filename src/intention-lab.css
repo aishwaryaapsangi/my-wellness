@@ -67,3 +67,14 @@
 .il-page .il-top-actions button:first-child{color:#925e69;border-color:#e2bfc0;background:#fff7eb}
 .il-hero-scene .il-hero-illustration{width:min(100%,560px);max-height:350px}
 @media(max-width:710px){.il-page .il-top:has(.il-hero-scene){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.il-hero-scene .il-hero-illustration{width:100%;max-height:none}}
+
+/* A soft graph-paper notebook texture behind the cutout scrapbook art only;
+   the illustration retains transparent edges and the original Home palette. */
+.il-page .il-top:has(.il-hero-scene)::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(to right,rgba(163,130,111,.20) 1.25px,transparent 1.25px),linear-gradient(to bottom,rgba(163,130,111,.20) 1.25px,transparent 1.25px);
+ background-size:32px 32px;
+ -webkit-mask-image:linear-gradient(to right,transparent 4%,rgba(0,0,0,.20) 30%,#000 60%);
+ mask-image:linear-gradient(to right,transparent 4%,rgba(0,0,0,.20) 30%,#000 60%);
+}
+@media(max-width:710px){.il-page .il-top:has(.il-hero-scene)::before{background-size:19px 19px}}
