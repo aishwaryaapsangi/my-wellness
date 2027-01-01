@@ -484,3 +484,24 @@ test('2027 intentions, monthly systems, and notes survive reload',async({page})=
  await page.getByRole('button',{name:'Journal',exact:true}).click();
  await expect(page.getByLabel('Monthly journal notes')).toHaveValue('One day at a time.');
 });
+
+test('intention micro-system logs actual days, fills the illustrated jar and persists',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-08T12:00:00'));
+ await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Open Engineering & career',exact:true}).click();
+ await page.getByRole('button',{name:'Add micro-system',exact:true}).click();
+ await page.getByLabel('Intention micro system action').fill('Solve one new problem');
+ await page.getByRole('button',{name:'Save micro-system',exact:true}).click();
+ await page.getByRole('button',{name:'+ Log today',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Logged today',exact:true})).toBeVisible();
+ await expect(page.getByRole('img',{name:'Weekly micro-system jelly 33 percent, 1 actual check-ins'})).toBeVisible();
+ await page.getByRole('button',{name:'Shake jar'}).click();
+ await page.getByRole('tab',{name:'History'}).click();
+ await expect(page.locator('.il-history-list')).toContainText('2027-01-08');
+ await page.getByRole('button',{name:'Close detail'}).click();
+ await page.reload();
+ await page.getByRole('button',{name:'Open Engineering & career',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Logged today',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Logged today',exact:true}).click();
+ await expect(page.getByRole('img',{name:'Weekly micro-system jelly 0 percent, 0 actual check-ins'})).toBeVisible();
+});

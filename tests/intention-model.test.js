@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {dateKey,weekStart,shiftDate,toggleDay,systemStats,goalStats} from '../src/intentionModel.js';
+const today='2027-01-08';
+const seed=()=>({goals:[{id:'career'}],months:{0:{systems:[{count:9}]}},intentionSystems:[{id:'a',goalId:'career',target:2},{id:'b',goalId:'career',target:4},{id:'c',goalId:'voice',target:1}],intentionLogs:[]});
+test('local date and week boundaries, including year rollover',()=>{assert.equal(dateKey(new Date(2027,0,1)), '2027-01-01');assert.equal(weekStart('2027-01-01'),'2026-12-28');assert.equal(shiftDate('2027-02-01',-1),'2027-01-31')});
+test('daily records are unique, reversible, goal-specific and preserve previous monthly records',()=>{let y=seed();y=toggleDay(y,'a',today,today);assert.equal(goalStats(y,'career',today).done,1);assert.equal(goalStats(y,'voice',today).done,0);assert.equal(y.months[0].systems[0].count,9);y=toggleDay(y,'a',today,today);assert.equal(y.intentionLogs.length,0);assert.equal(toggleDay(y,'a','2027-01-09',today),y);assert.equal(toggleDay(y,'a','2027-02-31',today),y)});
+test('weekly credit capped per system, past dates preserved and month/year totals count actual days',()=>{let y=seed();for(const d of ['2026-12-31','2027-01-05','2027-01-06','2027-01-07'])y=toggleDay(y,'a',d,today);y=toggleDay(y,'b',today,today);const s=goalStats(y,'career',today);assert.equal(s.done,4);assert.equal(s.credit,3);assert.equal(s.target,6);assert.equal(s.fraction,.5);assert.equal(s.month,4);assert.equal(s.year,4);assert.equal(systemStats(y,y.intentionSystems[0],'2027-01-11').done,0);assert.equal(goalStats(y,'career','2027-01-11').year,4)});
+test('archiving preserves historical evidence without inflating the current target',()=>{let y=toggleDay(seed(),'a',today,today);y.intentionSystems[0].archived=true;const s=goalStats(y,'career',today);assert.equal(s.target,4);assert.equal(s.done,0);assert.equal(s.year,1)});
