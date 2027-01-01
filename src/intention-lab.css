@@ -23,3 +23,29 @@
 .il-jar{padding:0;width:min(100%,245px);aspect-ratio:1;position:relative;isolation:isolate;filter:drop-shadow(2px 4px 0 #34271b13)}.il-jar-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none}.il-jar-glass{position:absolute;inset:25% 15% 9.5% 15%;height:auto;border:0;border-radius:23% 23% 21% 21%;background:#fff9e88c;box-shadow:none;z-index:1}.il-jar-glass .il-liquid{inset:auto 0 0;max-height:100%;border-radius:12px 12px 0 0}.il-jar-label{z-index:2}.il-jar-reflection{display:none}
 .il-mini-pot{width:70px;height:70px;bottom:10px;right:6px;border:0;background:none;box-shadow:none;border-radius:0;overflow:visible}.il-mini-pot:before{display:none}.il-mini-pot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none}.il-mini-pot>.il-mini-glass{position:absolute;inset:25% 15% 10% 15%;background:#fff9eaaa;overflow:hidden;border-radius:18% 18% 22% 22%}.il-mini-glass>div{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:5px 5px 0 0}.il-mini-glass>span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:900;z-index:2}.il-card-upper .il-sticker{left:3px;bottom:5px;width:73%;max-width:175px}.il-card-arrow{z-index:4}
 @media(max-width:710px){.il-mini-pot{width:57px;height:57px;right:1px;bottom:6px}.il-card-upper .il-sticker{left:-4px;width:79%}}
+
+/* The original illustrated objects are the controls. No surrounding card or decorative miniature jar. */
+.il-page .il-title-art.il-solo-hero{display:grid;place-items:center;min-height:0;align-self:stretch}
+.il-page .il-title-art.il-solo-hero .il-hero-smiski{position:relative;inset:auto;width:min(100%,250px);max-width:none;transform:none;filter:none;aspect-ratio:1}
+.il-page .il-card.il-packet-button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 8px 10px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;min-width:0;text-align:center;color:var(--il-ink);cursor:pointer}
+.il-page .il-card.il-packet-button:hover{background:none;box-shadow:none}
+.il-page .il-card.il-packet-button:focus-visible{outline:2px dashed #6c7954;outline-offset:5px;border-radius:12px}
+.il-page .il-grid{gap:28px 22px;align-items:start}
+.il-packet{position:relative;isolation:isolate;width:min(100%,220px);aspect-ratio:1;flex:none;display:block;transition:filter .2s ease}
+.il-packet>.il-sticker,.il-packet-full,.il-packet-full>.il-sticker{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;border-radius:0;pointer-events:none}
+.il-packet>.il-packet-empty{opacity:.55;filter:saturate(.75)}
+.il-packet-full{z-index:1;will-change:clip-path}
+.il-learning-packet{filter:hue-rotate(88deg) saturate(.82)}
+.il-packet>.il-packet-empty.il-learning-packet{filter:hue-rotate(88deg) saturate(.62)}
+.il-packet-button:hover .il-packet{filter:drop-shadow(0 5px 7px #42322523)}
+.il-packet-caption{width:100%;max-width:220px;padding-top:9px}
+.il-packet-caption h3{display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(15px,1.6vw,20px);line-height:1.22;min-height:2.44em;margin:0 0 5px;overflow-wrap:anywhere}
+.il-packet-caption h3 svg{flex-shrink:0;opacity:.58}
+.il-packet-caption .il-card-stat{justify-content:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;margin-bottom:0}
+.il-packet-caption .il-card-stat strong{font-weight:900;color:#424e38}
+.il-packet-caption .il-days{margin-top:9px}
+.il-packet-caption .il-date{background:transparent;border-radius:6px}
+.il-packet-caption .il-date b{background:#eee7da}
+.il-packet-caption .il-date.filled b{background:var(--accent)}
+@media(max-width:710px){.il-page .il-title-art.il-solo-hero .il-hero-smiski{width:min(100%,156px)}.il-page .il-grid{gap:20px 10px}.il-page .il-card.il-packet-button{padding:0 2px 8px}.il-packet{width:min(100%,176px)}.il-packet-caption .il-card-stat{font-size:10px}.il-packet-caption h3{font-size:15px}.il-packet-caption h3 svg{width:13px}}
+@media(max-width:360px){.il-page .il-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.il-page .il-title-art.il-solo-hero .il-hero-smiski{width:min(100%,120px)}}

@@ -488,7 +488,12 @@ test('2027 intentions, monthly systems, and notes survive reload',async({page})=
 test('intention micro-system logs actual days, fills the illustrated jar and persists',async({page})=>{
  await page.clock.setFixedTime(new Date('2027-01-08T12:00:00'));
  await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
- await page.getByRole('button',{name:'Open Engineering & career',exact:true}).click();
+ const career=page.getByRole('button',{name:'Open Engineering & career',exact:true});
+ await expect(page.locator('.il-title-art .il-sticker')).toHaveCount(1);
+ await expect(page.locator('.il-title-art .il-hero-smiski')).toBeVisible();
+ await expect(page.locator('.il-grid .il-mini-pot')).toHaveCount(0);
+ await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
+ await career.click();
  await page.getByRole('button',{name:'Add micro-system',exact:true}).click();
  await page.getByLabel('Intention micro system action').fill('Solve one new problem');
  await page.getByRole('button',{name:'Save micro-system',exact:true}).click();
@@ -499,9 +504,13 @@ test('intention micro-system logs actual days, fills the illustrated jar and per
  await page.getByRole('tab',{name:'History'}).click();
  await expect(page.locator('.il-history-list')).toContainText('2027-01-08');
  await page.getByRole('button',{name:'Close detail'}).click();
+ await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','33');
  await page.reload();
- await page.getByRole('button',{name:'Open Engineering & career',exact:true}).click();
+ await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','33');
+ await career.click();
  await expect(page.getByRole('button',{name:'Logged today',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Logged today',exact:true}).click();
  await expect(page.getByRole('img',{name:'Weekly micro-system jelly 0 percent, 0 actual check-ins'})).toBeVisible();
+ await page.getByRole('button',{name:'Close detail'}).click();
+ await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
 });
