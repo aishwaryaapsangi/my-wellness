@@ -95,11 +95,12 @@ test('Home uses one painted hero and three code-built minimal card illustrations
  });
  expect(overlap).toBe(false);
  await page.goto('/my-wellness/#google-swe',{waitUntil:'domcontentloaded'});
- await expect(page.locator('.atlas-hero-scenes .ve-photo')).toHaveCount(3);
- await expect(page.locator('.atlas-hero-scenes .ve-photo').first()).toBeVisible();
- const art=await page.locator('.atlas-hero-scenes .ve-photo').first().evaluate(el=>getComputedStyle(el).backgroundImage);
- expect(art).toContain('study-atlas.webp');
- expect((await page.request.get('/my-wellness/art/study-atlas.webp')).ok()).toBe(true);
+ await expect(page.locator('.swe-hero.retro-swe-cover')).toBeVisible();
+ for(const selector of ['.swe-nyc-scene','.swe-nyc-apartment','.swe-journey-map']){
+  const image=page.locator(selector);
+  await expect(image).toBeVisible();
+  await expect.poll(()=>image.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+ }
  await expect(page.locator('.swe-tabs')).toBeVisible();
 });
 
@@ -127,7 +128,7 @@ test('wellness hero and little rituals ribbon are Home-only; finance and Google 
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
  await page.locator('.nav-links').getByRole('button',{name:/SWE Glow-Up/}).click();
  await expect(page.locator('.app-shell')).toHaveAttribute('data-section','swe');
- await expect(page.locator('.atlas-hero')).toBeVisible();
+ await expect(page.locator('.swe-hero.retro-swe-cover')).toBeVisible();
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
 });
 
@@ -489,8 +490,10 @@ test('intention micro-system logs actual days, fills the illustrated jar and per
  await page.clock.setFixedTime(new Date('2027-01-08T12:00:00'));
  await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
  const career=page.getByRole('button',{name:'Open Engineering & career',exact:true});
- await expect(page.locator('.il-title-art .il-sticker')).toHaveCount(1);
- await expect(page.locator('.il-title-art .il-hero-smiski')).toBeVisible();
+ await expect(page.locator('.il-title-art .il-sticker')).toHaveCount(0);
+ await expect(page.locator('.il-title-art .il-hero-illustration')).toBeVisible();
+ await expect(page.locator('.il-title-art .il-hero-illustration')).toHaveJSProperty('complete',true);
+ expect(await page.locator('.il-title-art .il-hero-illustration').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  await expect(page.locator('.il-grid .il-mini-pot')).toHaveCount(0);
  await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
  await career.click();

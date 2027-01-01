@@ -25,8 +25,7 @@
 @media(max-width:710px){.il-mini-pot{width:57px;height:57px;right:1px;bottom:6px}.il-card-upper .il-sticker{left:-4px;width:79%}}
 
 /* The original illustrated objects are the controls. No surrounding card or decorative miniature jar. */
-.il-page .il-title-art.il-solo-hero{display:grid;place-items:center;min-height:0;align-self:stretch}
-.il-page .il-title-art.il-solo-hero .il-hero-smiski{position:relative;inset:auto;width:min(100%,250px);max-width:none;transform:none;filter:none;aspect-ratio:1}
+
 .il-page .il-card.il-packet-button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 8px 10px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;min-width:0;text-align:center;color:var(--il-ink);cursor:pointer}
 .il-page .il-card.il-packet-button:hover{background:none;box-shadow:none}
 .il-page .il-card.il-packet-button:focus-visible{outline:2px dashed #6c7954;outline-offset:5px;border-radius:12px}
@@ -47,5 +46,24 @@
 .il-packet-caption .il-date{background:transparent;border-radius:6px}
 .il-packet-caption .il-date b{background:#eee7da}
 .il-packet-caption .il-date.filled b{background:var(--accent)}
-@media(max-width:710px){.il-page .il-title-art.il-solo-hero .il-hero-smiski{width:min(100%,156px)}.il-page .il-grid{gap:20px 10px}.il-page .il-card.il-packet-button{padding:0 2px 8px}.il-packet{width:min(100%,176px)}.il-packet-caption .il-card-stat{font-size:10px}.il-packet-caption h3{font-size:15px}.il-packet-caption h3 svg{width:13px}}
-@media(max-width:360px){.il-page .il-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.il-page .il-title-art.il-solo-hero .il-hero-smiski{width:min(100%,120px)}}
+@media(max-width:710px){.il-page .il-grid{gap:20px 10px}.il-page .il-card.il-packet-button{padding:0 2px 8px}.il-packet{width:min(100%,176px)}.il-packet-caption .il-card-stat{font-size:10px}.il-packet-caption h3{font-size:15px}.il-packet-caption h3 svg{width:13px}}
+@media(max-width:360px){.il-page .il-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Personal scrapbook art shares the Home page palette while retaining the intention studio typography. */
+.il-page .il-top:has(.il-hero-scene){grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px 12px;min-height:270px;padding:30px 26px 20px 36px}
+.il-page .il-top .il-title{grid-column:1;grid-row:1;align-self:end;min-width:0}
+.il-page .il-top .il-top-actions{grid-column:1;grid-row:2;margin-top:0;align-self:start}
+.il-page .il-title-art.il-hero-scene{display:flex;justify-content:flex-end;align-items:flex-end;grid-column:2;grid-row:1 / span 2;align-self:end;min-width:0;min-height:0;overflow:visible}
+.il-hero-scene .il-hero-illustration{display:block;width:min(100%,470px);height:auto;max-height:305px;object-fit:contain;object-position:right bottom;margin:0;filter:none;pointer-events:none}
+@media(max-width:710px){.il-page .il-top:has(.il-hero-scene){grid-template-columns:minmax(0,1fr) minmax(0,.95fr);min-height:0;padding:20px 14px 14px;gap:12px 6px}.il-page .il-top .il-title{align-self:center}.il-page .il-top .il-title h2{font-size:clamp(34px,9.2vw,64px)}.il-page .il-top .il-title p{margin-top:12px}.il-page .il-title-art.il-hero-scene{grid-row:1;align-self:end}.il-hero-scene .il-hero-illustration{width:100%;max-height:none}.il-page .il-top .il-top-actions{grid-column:1/-1;grid-row:2;margin:0}}
+
+/* Match Home's warm cream / rose colors without changing the typeface, packet illustrations or trackers. */
+.il-page,.il-sheet{--il-ink:#653e45;--il-paper:#fff7eb;--il-line:#e9d0c9}
+.il-page .il-top:has(.il-hero-scene){background:linear-gradient(110deg,#fff7eb 0%,#f8e8e2 48%,#f3dbd9 100%);border-color:#e9d0c9;box-shadow:none;border-radius:22px;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
+.il-page .il-title h2 em{color:#b96f77;-webkit-text-stroke:0;text-shadow:none}
+.il-page .il-year-stamp{color:#925e69;background:#fbe1db;border-color:#e2bfc0}
+.il-page .il-title p{color:#78595b}
+.il-page .il-top-actions button:last-child{background:#b87886;color:#fff9f0;border-color:#b87886}
+.il-page .il-top-actions button:first-child{color:#925e69;border-color:#e2bfc0;background:#fff7eb}
+.il-hero-scene .il-hero-illustration{width:min(100%,560px);max-height:350px}
+@media(max-width:710px){.il-page .il-top:has(.il-hero-scene){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.il-hero-scene .il-hero-illustration{width:100%;max-height:none}}
