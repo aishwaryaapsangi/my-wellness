@@ -495,7 +495,7 @@ test('intention micro-system logs actual days, fills the illustrated jar and per
  await expect(page.locator('.il-title-art .il-hero-illustration')).toHaveJSProperty('complete',true);
  expect(await page.locator('.il-title-art .il-hero-illustration').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  await expect(page.locator('.il-grid .il-mini-pot')).toHaveCount(0);
- await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
+ await expect(career.locator('.world-chapter-progress')).toHaveAttribute('data-progress','0');
  await career.click();
  await page.getByRole('button',{name:'Add micro-system',exact:true}).click();
  await page.getByLabel('Intention micro system action').fill('Solve one new problem');
@@ -507,15 +507,15 @@ test('intention micro-system logs actual days, fills the illustrated jar and per
  await page.getByRole('tab',{name:'History'}).click();
  await expect(page.locator('.il-history-list')).toContainText('2027-01-08');
  await page.getByRole('button',{name:'Close detail'}).click();
- await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0.63');
+ await expect(career.locator('.world-chapter-progress')).toHaveAttribute('data-progress','0.63');
  await page.reload();
- await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0.63');
+ await expect(career.locator('.world-chapter-progress')).toHaveAttribute('data-progress','0.63');
  await career.click();
  await expect(page.getByRole('button',{name:'Logged today',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Logged today',exact:true}).click();
  await expect(page.getByRole('img',{name:'2027 micro-system jar 0 percent, 0 of 159 planned actions'})).toBeVisible();
  await page.getByRole('button',{name:'Close detail'}).click();
- await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
+ await expect(career.locator('.world-chapter-progress')).toHaveAttribute('data-progress','0');
 });
 
 test('grouped navigation preserves subpages, old deep links and reloads',async({page})=>{
@@ -576,8 +576,44 @@ test('yearly systems and vision notes share data across views',async({page})=>{
  }
  await expect(health).toContainText('2/2 planned actions · 100%');
  await page.getByRole('tablist',{name:'2027 goals views'}).getByRole('tab',{name:'Intentions & scrapbook'}).click();
+ await page.getByRole('button',{name:'Nurture',exact:true}).click();
  const card=page.getByRole('button',{name:'Open Strength & wellbeing',exact:true});
- await expect(card.locator('.il-packet')).toHaveAttribute('data-progress','100');
+ await expect(card.locator('.world-chapter-progress')).toHaveAttribute('data-progress','100');
  await card.click();
  await expect(page.getByRole('img',{name:'2027 micro-system jar 100 percent, 2 of 2 planned actions'})).toBeVisible();
+});
+
+test('illustrated chapters, shared micro-systems, and side quest tickets stay connected',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-08T12:00:00'));
+ await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Build my future',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Explore chapter: My money garden',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Explore chapter: My money garden',exact:true}).click();
+ await page.getByRole('button',{name:'Open Spend with intention reminder',exact:true}).click();
+ await page.getByLabel('My reminder for Spend with intention').fill('Save for experiences that matter.');
+ await page.reload();
+ await page.getByRole('button',{name:'Build my future',exact:true}).click();
+ await page.getByRole('button',{name:'Explore chapter: My money garden',exact:true}).click();
+ await page.getByRole('button',{name:'Open Spend with intention reminder',exact:true}).click();
+ await expect(page.getByLabel('My reminder for Spend with intention')).toHaveValue('Save for experiences that matter.');
+ await page.getByRole('button',{name:'Close chapter',exact:true}).click();
+ await page.getByRole('button',{name:'Open Financial literacy',exact:true}).click();
+ await page.getByRole('button',{name:'Add micro-system',exact:true}).click();
+ await page.getByLabel('Intention micro system action').fill('Plan a trip budget');
+ await page.getByLabel('Micro-system frequency').selectOption('once');
+ await page.getByRole('checkbox',{name:'Adventure & side quests',exact:true}).check();
+ await page.getByRole('button',{name:'Save micro-system',exact:true}).click();
+ await page.getByRole('button',{name:'+ Log today',exact:true}).click();
+ await page.getByRole('button',{name:'Close detail'}).click();
+ await expect(page.locator('.vision-year-summary')).toContainText('1/1 planned actions');
+ await page.getByRole('button',{name:'Explore & connect',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Open Adventure & side quests',exact:true}).locator('.world-chapter-progress')).toHaveAttribute('data-progress','100');
+ await page.getByRole('button',{name:'Draw a side quest',exact:true}).click();
+ await page.getByRole('button',{name:'Keep ticket',exact:true}).click();
+ await page.getByRole('button',{name:'Complete',exact:true}).click();
+ await page.getByLabel('Memory',{exact:true}).fill('A lovely afternoon.');
+ await expect(page.locator('.vision-year-summary')).toContainText('2/2 planned actions');
+ await page.getByRole('button',{name:'Monthly scrapbook',exact:true}).click();
+ await page.getByRole('button',{name:'Memories',exact:true}).click();
+ await expect(page.getByText('A lovely afternoon.',{exact:true})).toBeVisible();
 });

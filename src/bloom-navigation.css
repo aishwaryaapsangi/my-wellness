@@ -82,3 +82,15 @@
 @media(max-width:480px){
   .app-shell .lj-wellness-hero .lj-wellness-controls{flex-direction:column;align-items:stretch}
 }
+
+/* Match the site typography without changing the original home artwork. */
+.app-shell .hero.editorial-cover h1,.app-shell .hero.editorial-cover h1 em{font-family:var(--bloom-ui)!important;font-weight:900;letter-spacing:-.055em}
+.app-shell .wellness-chapter-crop{grid-area:art;position:relative;aspect-ratio:1.5;overflow:hidden;width:100%;align-self:center}
+.app-shell .wellness-chapter-crop img.lj-wellness-painted{position:relative;width:100%;max-width:none;max-height:none;left:0;top:0;height:auto;mix-blend-mode:normal}
+.app-shell .reh-scene.reh-chapter-scene{overflow:visible;aspect-ratio:1.5;min-height:0;height:auto;position:relative;width:100%;align-self:center;background:transparent;margin:0}
+.app-shell .reh-scene.reh-chapter-scene .reh-chapter-art{display:block;position:relative;left:0;top:0;width:100%;height:auto;max-height:none;mix-blend-mode:normal}
+.shared-intentions{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 0;border:0}
+.shared-intentions legend{font-weight:800}
+.shared-intentions label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;line-height:1.2;font-size:12px}
+.shared-intentions input[type=checkbox]{width:16px!important;height:16px!important;min-height:0!important;accent-color:#819a86}
+.shared-intentions small{display:block;flex-basis:100%;color:#746e60;font-size:11px}

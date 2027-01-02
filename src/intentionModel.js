@@ -22,7 +22,9 @@ export function frequencyLabel(s){
  const x=scheduleFor(s);
  return x.frequency==='once'?'One time · N/A':x.frequency==='weekdays'?(x.weekdays.length===7?'Every day':x.weekdays.map(d=>DAY_LABELS[d]).join(', ')||'Choose days'):`${x.target} day${x.target===1?'':'s'} / week`;
 }
-export function systemsFor(year,goalId){return (year?.intentionSystems||[]).filter(s=>s.goalId===goalId&&!s.archived)}
+export function systemGoalIds(s={}){return [...new Set([s.goalId,...(Array.isArray(s.goalIds)?s.goalIds:[])].filter(x=>typeof x==='string'&&x))]}
+export const systemBelongsTo=(s,goalId)=>systemGoalIds(s).includes(goalId);
+export function systemsFor(year,goalId){return (year?.intentionSystems||[]).filter(s=>systemBelongsTo(s,goalId)&&!s.archived)}
 export function daysFor(year,systemId){
  return [...new Set((year?.intentionLogs||[]).filter(l=>l.systemId===systemId&&validDate(l.date)).map(l=>l.date))].sort()
 }
@@ -63,14 +65,16 @@ export function systemStats(year,s,today=dateKey()){
  last7:rangeDays(shiftDate(clampYearDate(today),-6),7).map(d=>({date:d,done:all.includes(d)})),today:all.includes(today),weekDone,onceDone,completionDate,frequency:x.frequency,canLogToday:canLogDay(year,s,today,today)};
 }
 export function goalStats(year,goalId,today=dateKey()){
- const active=systemsFor(year,goalId),historical=(year?.intentionSystems||[]).filter(s=>s.goalId===goalId),metrics=historical.filter(s=>!s.archived||inYear(s.archivedOn)).map(s=>systemStats(year,s,today));
+ const active=systemsFor(year,goalId),historical=(year?.intentionSystems||[]).filter(s=>systemBelongsTo(s,goalId)),metrics=historical.filter(s=>!s.archived||inYear(s.archivedOn)).map(s=>systemStats(year,s,today));
  const days=historical.flatMap(s=>daysFor(year,s.id).filter(d=>inYear(d)&&d<=today));
  const target=metrics.reduce((a,s)=>a+s.target,0),credit=metrics.reduce((a,s)=>a+s.credit,0);
  return {active,metrics,target,credit,done:days.length,fraction:target?credit/target:0,year:days.length,month:days.filter(d=>d.slice(0,7)===today.slice(0,7)).length,days:new Set(days),last7:rangeDays(shiftDate(clampYearDate(today),-6),7).map(d=>({date:d,count:days.filter(x=>x===d).length}))}
 }
 export function yearStats(year,goals,today=dateKey()){
- const m=(goals||[]).map(g=>goalStats(year,g.id,today));
+ const ids=new Set((goals||[]).map(g=>g.id)),systems=[...new Map((year?.intentionSystems||[]).filter(s=>systemGoalIds(s).some(id=>ids.has(id))).map(s=>[s.id,s])).values()];
+ const m=systems.filter(s=>!s.archived||inYear(s.archivedOn)).map(s=>systemStats(year,s,today));
  const target=m.reduce((n,s)=>n+s.target,0),credit=m.reduce((n,s)=>n+s.credit,0);
- return {target,credit,fraction:target?credit/target:0,done:m.reduce((n,s)=>n+s.done,0),daysElapsed:today<YEAR_START?0:rangeDays(YEAR_START,YEAR_DAYS).filter(d=>d<=today).length}
+ const done=systems.reduce((n,s)=>n+daysFor(year,s.id).filter(d=>inYear(d)&&d<=today).length,0);
+ return {target,credit,fraction:target?credit/target:0,done,daysElapsed:today<YEAR_START?0:rangeDays(YEAR_START,YEAR_DAYS).filter(d=>d<=today).length}
 }
 export const percent=fraction=>Math.round(Math.max(0,Math.min(1,fraction||0))*10000)/100;

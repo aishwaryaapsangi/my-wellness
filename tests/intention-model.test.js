@@ -47,3 +47,13 @@ test('start dates, archived dates and previous archives do not inflate the year'
  assert.equal(goalStats(y,'career',today).credit,0);
  assert.equal(goalStats(y,'career',today).year,1);
 });
+test('one shared micro-system updates both goals but is counted once overall',()=>{
+ const goals=[{id:'career'},{id:'learn'}];
+ let y={goals,intentionSystems:[{id:'shared',goalId:'career',goalIds:['career','learn'],frequency:'once'}],intentionLogs:[]};
+ y=toggleDay(y,'shared',today,today);
+ assert.equal(goalStats(y,'career',today).fraction,1);
+ assert.equal(goalStats(y,'learn',today).fraction,1);
+ assert.equal(yearStats(y,goals,today).target,1);
+ assert.equal(yearStats(y,goals,today).credit,1);
+ assert.equal(yearStats(y,goals,today).done,1);
+});
