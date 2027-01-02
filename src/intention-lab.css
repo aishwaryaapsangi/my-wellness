@@ -78,3 +78,42 @@
  mask-image:linear-gradient(to right,transparent 4%,rgba(0,0,0,.20) 30%,#000 60%);
 }
 @media(max-width:710px){.il-page .il-top:has(.il-hero-scene)::before{background-size:19px 19px}}
+
+
+/* 2027 annual rhythms and interactive scrapbook: the same cream, sage and blush papers. */
+.vision-art-wrap{position:relative;display:block;width:min(100%,560px);aspect-ratio:3/2;isolation:isolate}
+.il-hero-scene .vision-art-wrap .il-hero-illustration{width:100%;height:100%;max-height:none;object-fit:contain}
+.il-title-art.il-hero-scene{position:relative;z-index:3}
+.vision-hotspot{position:absolute;z-index:2;padding:0;border:0;background:transparent;cursor:pointer;border-radius:10px;color:#fff7e8}
+.vision-hotspot>span{position:absolute;right:3px;top:3px;font-size:13px;display:grid;place-items:center;background:#8f655dbe;border:1px solid #fff6e8;width:19px;height:19px;border-radius:50%;opacity:0;transition:opacity .15s}
+.vision-art-wrap:hover .vision-hotspot>span,.vision-hotspot:focus-visible>span{opacity:1}
+.vision-hotspot.is-hovered,.vision-hotspot:focus-visible{outline:2px dashed #a36c5a;outline-offset:1px;background:#fff6d719}
+.vision-hover-note{position:absolute;z-index:8;pointer-events:none;width:min(75%,260px);bottom:9%;background:repeating-linear-gradient(0deg,#fff8e8 0 23px,#e6d2bb55 23px 24px);color:#594942;border:1px solid #d8c5ab;border-radius:4px;padding:16px 14px 12px;box-shadow:3px 5px 14px #48372f30;transform:rotate(-1.3deg)}
+.vision-hover-note.note-right{right:0}.vision-hover-note.note-left{left:0}
+.vision-hover-note strong{font-size:14px}.vision-hover-note p{font-size:12px;line-height:1.45;margin:6px 0 10px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.vision-note-tape{position:absolute;top:-8px;left:35%;width:30%;height:17px;background:#ddb394ab;transform:rotate(-4deg);clip-path:polygon(0 5%,98% 0,97% 100%,0 95%,5% 75%,0 50%,4% 25%)}
+.vision-note-progress{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#6f8255;font-size:10px;font-weight:800}
+.vision-year-summary{margin-top:15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.vision-year-summary strong{font-size:clamp(24px,3vw,40px);line-height:1;color:#7e9270;letter-spacing:-.06em;font-weight:900}
+.vision-year-summary span{font:700 11px/1.3 'Space Grotesk',sans-serif;color:#86736c;max-width:180px}
+.il-title .vision-hint{margin:11px 0 0;font-size:12px;color:#886f67;font-weight:700}
+.vision-paper{position:relative;margin:18px 4px 20px;padding:25px 19px 18px;border:1px solid #dbcbb5;background:repeating-linear-gradient(0deg,#fff9e9 0 29px,#eadcc377 29px 30px);box-shadow:3px 5px 0 #e5d7c5;transform:rotate(-.5deg);border-radius:4px;color:#65544b}
+.vision-paper-kicker{font:500 17px 'Patrick Hand',cursive;color:#a16d73;margin:0 0 6px}.vision-paper h3{font-size:25px;margin:0 0 16px}.vision-paper label{display:block;font-weight:800;font-size:12px}
+.vision-paper textarea{display:block;width:100%;font:500 16px/30px 'Patrick Hand','Nunito',sans-serif;background:transparent;border:0;border-top:1px solid #decbb4;color:#574c45;resize:vertical;padding:7px 0;outline-offset:3px}
+.vision-paper .vision-note-progress{margin-top:15px;font-size:12px}.vision-paper .vision-note-progress strong{font-size:26px}.vision-meter{background:#e7dcc9;border-radius:20px;height:7px;margin:8px 0;overflow:hidden}.vision-meter div{height:100%;background:#8da176;transition:width .3s}
+.vision-save{font-size:11px;color:#998477;margin:12px 0 0}.vision-sheet-actions{display:flex;gap:8px;flex-wrap:wrap}
+.annual-systems-page .il-page{padding-top:0}.annual-system-header{padding:clamp(20px,4vw,38px);display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,230px);align-items:center;gap:26px;background:linear-gradient(125deg,#fbf2e7,#f1dedb);border:1px solid #e7d3c9;border-radius:22px}
+.annual-system-header h2{font-size:clamp(34px,5vw,62px);line-height:1;margin:9px 0 12px;color:#564943}.annual-system-header h2 em{font-style:normal;color:#b17887}.annual-system-header p{margin:0;font-size:14px;color:#867268}
+.annual-year-counter{min-width:0;display:grid;gap:5px;padding:16px;background:#fffaf2;border:1px solid #e6d8c9;border-radius:14px}.annual-year-counter strong{font-size:clamp(32px,4vw,48px);line-height:1;color:#788d64;letter-spacing:-.06em}.annual-year-counter span,.annual-year-counter small{font-size:12px;color:#786c63}
+.annual-workspace{margin-top:26px}.annual-workspace-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 17px}.annual-workspace-heading h3{font-size:29px;margin:0 0 5px}.annual-workspace-heading p{margin:0;font-size:13px;color:#826d64}
+.annual-goal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.annual-goal{background:#fffbf4;border:1px solid #e6d4c8;border-radius:16px;padding:14px;min-width:0}
+.annual-goal-header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.annual-goal-header>.annual-goal-open{flex:1;min-width:190px;display:flex;align-items:center;gap:10px;background:transparent;border:0;padding:0;text-align:left;cursor:pointer;color:#53473e}
+.annual-goal-open .il-sticker{width:67px;flex-shrink:0}.annual-goal-open>div{flex:1;min-width:0}.annual-goal-open h3{font-size:18px;line-height:1.2;margin:1px 0 4px}.annual-goal-open span:not(.il-sticker){font-size:11px;color:#7b705d}.annual-goal-open svg{flex-shrink:0;color:#9d8178}.annual-goal-open [role=progressbar]{margin-top:7px}
+.annual-action-list{margin-top:13px;display:grid;gap:5px}.annual-action-list article,.yg-annual-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #eadfd3;padding:10px 2px}.annual-action-list article>div,.yg-annual-row>div{min-width:0;display:grid;gap:3px}.annual-action-list strong,.yg-annual-row strong{font-size:13px;overflow-wrap:anywhere}.annual-action-list small,.yg-annual-row small{font-size:11px;color:#897970}
+.annual-empty{font-size:12px;color:#94877c;padding:10px 0 0;margin:9px 0 0;border-top:1px solid #eadfd3}
+.annual-legacy{padding:15px 18px;border:1px solid #e4d4c5;border-radius:12px;background:#fffaf1;color:#8b706a;margin:8px auto 24px}.annual-legacy summary,.year-archive summary{font-weight:800;cursor:pointer}.annual-legacy>.ms-page{margin-bottom:0}
+.annual-editor select{background:#fffaf1;border:1px solid #d8c8b8;border-radius:9px;padding:10px 12px;color:#605249;font:inherit}.annual-editor .annual-form-note{font-size:12px;color:#756b5c;margin:0}
+.annual-weekdays{display:flex!important;flex-wrap:wrap;gap:5px}.annual-weekdays button{flex:1;min-width:34px;padding:6px 3px!important}.annual-text-button{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;color:#886b61;font-size:12px;margin-top:7px;cursor:pointer}
+.yg-annual-actions{margin:0 0 20px;padding:13px;background:#f6f2e6;border:1px solid #dbd5c3;border-radius:10px}.yg-annual-row:first-of-type{margin-top:8px}.yg-annual-row button{flex-shrink:0}.yg-annual-empty{padding:8px 0 0}
+@media(max-width:710px){.vision-art-wrap{width:100%}.vision-hotspot>span{width:14px;height:14px;font-size:9px;opacity:.85}.vision-hover-note{width:min(84%,220px);padding:12px 9px 9px;bottom:4%}.vision-hover-note p{font-size:10px;-webkit-line-clamp:3}.vision-hover-note strong{font-size:11px}.vision-note-progress{font-size:9px}.il-title .vision-hint{font-size:10px}.vision-year-summary{margin-top:9px;gap:4px}.vision-year-summary span{font-size:9px}.annual-system-header{grid-template-columns:1fr;gap:15px}.annual-year-counter{grid-template-columns:1fr auto;align-items:center}.annual-year-counter strong{grid-row:span 2}.annual-year-counter [role=progressbar]{grid-column:1/-1}.annual-workspace-heading{align-items:flex-start;flex-wrap:wrap}.annual-goal-list{grid-template-columns:1fr}.annual-goal-header>.annual-goal-open{min-width:150px}.annual-goal-open .il-sticker{width:58px}.vision-sheet-actions{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.vision-hotspot>span,.vision-meter div{transition:none}}

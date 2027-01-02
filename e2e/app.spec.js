@@ -502,18 +502,18 @@ test('intention micro-system logs actual days, fills the illustrated jar and per
  await page.getByRole('button',{name:'Save micro-system',exact:true}).click();
  await page.getByRole('button',{name:'+ Log today',exact:true}).click();
  await expect(page.getByRole('button',{name:'Logged today',exact:true})).toBeVisible();
- await expect(page.getByRole('img',{name:'Weekly micro-system jelly 33 percent, 1 actual check-ins'})).toBeVisible();
+ await expect(page.getByRole('img',{name:'2027 micro-system jar 0.63 percent, 1 of 159 planned actions'})).toBeVisible();
  await page.getByRole('button',{name:'Shake jar'}).click();
  await page.getByRole('tab',{name:'History'}).click();
  await expect(page.locator('.il-history-list')).toContainText('2027-01-08');
  await page.getByRole('button',{name:'Close detail'}).click();
- await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','33');
+ await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0.63');
  await page.reload();
- await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','33');
+ await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0.63');
  await career.click();
  await expect(page.getByRole('button',{name:'Logged today',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Logged today',exact:true}).click();
- await expect(page.getByRole('img',{name:'Weekly micro-system jelly 0 percent, 0 actual check-ins'})).toBeVisible();
+ await expect(page.getByRole('img',{name:'2027 micro-system jar 0 percent, 0 of 159 planned actions'})).toBeVisible();
  await page.getByRole('button',{name:'Close detail'}).click();
  await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
 });
@@ -526,10 +526,10 @@ test('grouped navigation preserves subpages, old deep links and reloads',async({
  await day.getByRole('tab',{name:'My 2027 goals'}).click();
  await expect(page.locator('.il-page')).toBeVisible();
  await page.getByRole('tablist',{name:'2027 goals views'}).getByRole('tab',{name:'Micro systems 2027'}).click();
- await expect(page.locator('.ms-page')).toBeVisible();
+ await expect(page.locator('.annual-systems-page')).toBeVisible();
  await expect(day.getByRole('tab',{name:'My 2027 goals'})).toHaveAttribute('aria-selected','true');
  await page.reload();
- await expect(page.locator('.ms-page')).toBeVisible();
+ await expect(page.locator('.annual-systems-page')).toBeVisible();
  await day.getByRole('tab',{name:'Calendar'}).click();
  await expect(page.locator('#little-calendar')).toBeVisible();
  await expect(page.locator('.calendar-page')).toBeVisible();
@@ -548,4 +548,36 @@ test('grouped navigation preserves subpages, old deep links and reloads',async({
  await expect(page.locator('.studio-grid')).toBeVisible();
  await page.goBack();
  await expect(page.locator('.settings-grid')).toBeVisible();
+});
+
+test('yearly systems and vision notes share data across views',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-08T12:00:00'));
+ await page.goto('/my-wellness/#year-goals',{waitUntil:'domcontentloaded'});
+ const board=page.locator('.vision-art-wrap');
+ await expect(board.locator('.vision-hotspot')).toHaveCount(11);
+ const coding=board.getByRole('button',{name:'Vision note: Coding & my career',exact:true});
+ await coding.hover();
+ await expect(page.getByRole('tooltip')).toContainText('0% of 2027');
+ await coding.click();
+ await page.getByLabel('Vision reminder').fill('Practice with patience. Build things I love.');
+ await page.getByRole('button',{name:'Done',exact:true}).click();
+ await page.reload();
+ await coding.hover();
+ await expect(page.getByRole('tooltip')).toContainText('Practice with patience.');
+ await page.getByRole('tablist',{name:'2027 goals views'}).getByRole('tab',{name:'Micro systems 2027'}).click();
+ const health=page.locator('.annual-goal').filter({has:page.getByRole('heading',{name:'Strength & wellbeing',exact:true})});
+ for(const action of ['Research racket classes','Make two calls']){
+  await health.getByRole('button',{name:'Add micro-system',exact:true}).click();
+  await page.getByLabel('Intention micro system action').fill(action);
+  await page.getByLabel('Micro-system frequency').selectOption('once');
+  await page.getByRole('button',{name:'Save micro-system',exact:true}).click();
+  await page.getByRole('button',{name:'+ Log today',exact:true}).click();
+  await page.getByRole('button',{name:'Close detail'}).click();
+ }
+ await expect(health).toContainText('2/2 planned actions · 100%');
+ await page.getByRole('tablist',{name:'2027 goals views'}).getByRole('tab',{name:'Intentions & scrapbook'}).click();
+ const card=page.getByRole('button',{name:'Open Strength & wellbeing',exact:true});
+ await expect(card.locator('.il-packet')).toHaveAttribute('data-progress','100');
+ await card.click();
+ await expect(page.getByRole('img',{name:'2027 micro-system jar 100 percent, 2 of 2 planned actions'})).toBeVisible();
 });

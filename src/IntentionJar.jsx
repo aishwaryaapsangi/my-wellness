@@ -2,9 +2,10 @@ import React,{useEffect,useRef,useState} from 'react';
 import Matter from 'matter-js';
 import {motion,useReducedMotion} from 'motion/react';
 import {Button} from './components/ui/button.jsx';
+import {percent} from './intentionModel.js';
 const {Engine,Bodies,Composite,Body}=Matter;
 const W=248,H=220;
-export function JellyJar({fraction=0,count=0,color='#f298ad'}){
+export function JellyJar({fraction=0,count=0,target=0,actual=count,color='#f298ad'}){
  const canvas=useRef(null),engine=useRef(null),tokens=useRef([]),reduce=useReducedMotion(),colorRef=useRef(color);
  colorRef.current=color;
  useEffect(()=>{
@@ -20,12 +21,12 @@ export function JellyJar({fraction=0,count=0,color='#f298ad'}){
   }raf=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(raf);Composite.clear(e.world,false);Engine.clear(e);engine.current=null;tokens.current=[]}
  },[reduce]);
  useEffect(()=>{
-  if(!engine.current)return;const desired=Math.min(32,count);
+  if(!engine.current)return;const desired=fraction>0?Math.min(32,Math.max(1,Math.round(fraction*32))):0;
   while(tokens.current.length>desired){const token=tokens.current.pop();Composite.remove(engine.current.world,token)}
-  while(tokens.current.length<desired){let i=tokens.current.length;const b=Bodies.circle(25+((i*48)%190),-8-i*4,12,{restitution:.43,friction:.13,frictionAir:.018});tokens.current.push(b);Composite.add(engine.current.world,b)}
- },[count,reduce]);
+  while(tokens.current.length<desired){let i=tokens.current.length;const b=Bodies.circle(25+((i*48)%190),-8-i*4,Math.max(4,Math.min(12,Math.sqrt(fraction*32)*12)),{restitution:.43,friction:.13,frictionAir:.018});tokens.current.push(b);Composite.add(engine.current.world,b)}
+ },[fraction,reduce]);
  const shake=()=>{for(const [i,b] of tokens.current.entries())Body.setVelocity(b,{x:(i%2?1:-1)*(3+i%5),y:-7-(i%4)})};
- return <div className="il-jar-area"><div className="il-jar" style={{'--jar-color':color}} role="img" aria-label={'Weekly micro-system jelly '+Math.round(fraction*100)+' percent, '+count+' actual check-ins'}>
- <img className="il-jar-frame" aria-hidden="true" alt="" src={import.meta.env.BASE_URL+"art/jelly-jar.webp"}/><div className="il-jar-glass"><motion.div className="il-liquid" initial={false} animate={{height:Math.round(fraction*100)+'%'}} transition={reduce?{duration:0}:{type:'spring',stiffness:85,damping:19}}/><canvas ref={canvas} width={W} height={H} aria-hidden="true" className="il-jar-canvas"/><span className="il-jar-reflection"/><span className="il-jar-label"><b>{Math.round(fraction*100)}%</b><small>weekly rhythm</small></span></div>
- </div><div className="il-jar-caption"><span>{count} actual check-in{count===1?'':'s'} this week</span>{!reduce&&count>0&&<Button variant="outline" size="sm" onClick={shake}>Shake jar ↻</Button>}</div></div>
+ return <div className="il-jar-area"><div className="il-jar" style={{'--jar-color':color}} role="img" aria-label={'2027 micro-system jar '+percent(fraction)+' percent, '+count+' of '+target+' planned actions'}>
+ <img className="il-jar-frame" aria-hidden="true" alt="" src={import.meta.env.BASE_URL+"art/jelly-jar.webp"}/><div className="il-jar-glass"><motion.div className="il-liquid" initial={false} animate={{height:percent(fraction)+'%'}} transition={reduce?{duration:0}:{type:'spring',stiffness:85,damping:19}}/><canvas ref={canvas} width={W} height={H} aria-hidden="true" className="il-jar-canvas"/><span className="il-jar-reflection"/><span className="il-jar-label"><b>{percent(fraction)}%</b><small>yearly rhythm</small></span></div>
+ </div><div className="il-jar-caption"><span>{count} / {target} planned actions · {actual} recorded</span>{!reduce&&count>0&&<Button variant="outline" size="sm" onClick={shake}>Shake jar ↻</Button>}</div></div>
 }

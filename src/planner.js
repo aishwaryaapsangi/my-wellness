@@ -577,3 +577,15 @@ export function periodProgress(tasks,state={},asOf=keyOf(new Date())){
  return {completed,scheduled,percent,daysElapsed:elapsedPeriodDates(asOf).length,daysTotal:days.length,activeDays:days.filter(d=>d.completed>0).length,days};
 }
 
+
+// 2027 daily garden: all planned days count toward the denominator, not the elapsed portion.
+export function annualRitualProgress(tasks,state={},asOf=keyOf(new Date())){
+ const start='2027-01-01',end='2027-12-31',days=[];
+ for(let date=start;date<=end;date=offset(date,1)){
+  const items=scheduledItems(tasks,date,state),checks=state.completion?.[date]||{};
+  const completed=date<=asOf?items.filter(x=>checks[x.id]===true).length:0;
+  days.push({date,completed,scheduled:items.length,percent:items.length?100*completed/items.length:0});
+ }
+ const completed=days.reduce((n,d)=>n+d.completed,0),scheduled=days.reduce((n,d)=>n+d.scheduled,0);
+ return {completed,scheduled,percent:scheduled?Number((100*completed/scheduled).toFixed(2)):0,daysElapsed:days.filter(d=>d.date<=asOf).length,daysTotal:days.length,activeDays:days.filter(d=>d.completed>0).length,days};
+}
