@@ -14,11 +14,19 @@ test('five transparent art files remain available for editing',()=>{
   assert.match(svg,/viewBox=/);
  }
 });
-test('body recomp banner uses dedicated art, not a coding scene',()=>{
+test('gym and wellness banners use distinct dedicated transparent artwork, not a coding scene',()=>{
  const banner=readFileSync(join('src','BodyRecompBanner.jsx'),'utf8');
  const page=readFileSync(join('src','BodyRecomp.jsx'),'utf8');
+ const wellness=readFileSync(join('src','LifeJournal.jsx'),'utf8');
  assert.match(page,/<BodyRecompBanner\/>/);
- for(const name of ['woman','nyc-window'])assert.ok(banner.includes('name="'+name+'"'),'missing '+name);
- for(const name of ['drinks','gear','clouds'])assert.ok(!banner.includes('name="'+name+'"'),'banner too crowded with '+name);
+ assert.match(banner,/art\/chapters\/gym-banner\.webp/);
+ assert.match(wellness,/art\/chapters\/wellness-banner\.webp/);
  assert.doesNotMatch(banner,/laptop|coding|code editor|SWE\b/i);
+ for(const name of ['gym-banner','wellness-banner']){
+  const raster=readFileSync(join('public','art','chapters',name+'.webp'));
+  assert.equal(raster.toString('ascii',0,4),'RIFF');
+  assert.equal(raster.toString('ascii',8,12),'WEBP');
+  assert.equal(raster.toString('ascii',12,16),'VP8X');
+  assert.ok(raster[20]&16,'transparent alpha channel');
+ }
 });
