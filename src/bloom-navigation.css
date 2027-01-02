@@ -45,7 +45,7 @@
   .section-switch-nested .section-switch button{flex:auto;padding:7px 10px;font-size:11.5px}
 }
 
-/* A single transparent gouache illustration, not an image inside a tile. */
+/* A single gouache lifestyle scene, integrated directly into the banner. */
 .app-shell .lj-wellness-hero{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);
@@ -54,7 +54,7 @@
   column-gap:clamp(12px,3vw,40px);
   row-gap:18px;
   padding:clamp(23px,3vw,40px);
-  background:linear-gradient(115deg,#e6ecda 0%,#fcf5e8 64%,#faeae1 100%);
+  background:linear-gradient(115deg,#e6ecda 0%,#f9f2e6 57%,#f4eadd 100%);
   border-color:#c8cbb9;
 }
 .lj-wellness-copy{grid-area:copy;align-self:end;min-width:0}
