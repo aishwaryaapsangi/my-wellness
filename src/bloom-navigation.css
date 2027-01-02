@@ -1,0 +1,84 @@
+/* Shared journal typography and grouped navigation. Individual illustrated themes stay intact. */
+:root {
+  --bloom-ui:'Nunito','DM Sans',system-ui,sans-serif;
+  --bloom-label:'Space Grotesk','DM Sans',system-ui,sans-serif;
+}
+.app-shell, .app-shell :is(.lj-page,.lj-evening,.money-garden,.swe-prep,.ms-page,.recomp-garden,.yg-page,.il-page,.hc){
+  font-family:var(--bloom-ui);
+}
+.app-shell :is(h1,h2,h3,h4,h5,h6):not(.hero.editorial-cover h1):not(.hero.editorial-cover h1 *){
+  font-family:var(--bloom-ui)!important;
+  font-weight:900;
+  letter-spacing:-.045em;
+}
+.app-shell :is(h3,h4,h5,h6):not(.il-page h3):not(.il-page h4){font-weight:800}
+.app-shell :is(h1,h2,h3,h4,h5,h6) em:not(.hero.editorial-cover h1 em){font-family:inherit!important}
+.app-shell :is(button,input,select,textarea):not(.cm-editor *):not(.hero.editorial-cover button){
+  font-family:var(--bloom-ui)!important;
+}
+.app-shell :is(.eyebrow,.lj-kicker,.il-eyebrow,.ms-kicker,.yg-kicker){font-family:var(--bloom-label)}
+.app-shell .brand strong{font-family:var(--bloom-ui);font-weight:900}
+.app-shell .nav-links button{font-family:var(--bloom-ui);font-size:13px;font-weight:800;border-radius:999px;padding:10px 13px;letter-spacing:-.02em;white-space:nowrap}
+.app-shell[data-section] .nav-links button.active{background:#f2d6d9;border:1px solid #e6bdc4;color:#804655;box-shadow:none}
+.app-shell .nav-links button:hover:not(.active){background:#fae9e3;color:#804655;transform:none}
+.section-switch-wrap{display:flex;align-items:center;justify-content:flex-start;margin:0 0 18px;min-width:0}
+.section-switch{display:flex;gap:4px;align-items:center;padding:5px;background:#f8e9e2;border:1px solid #e5d1c9;border-radius:16px;max-width:100%;min-width:0}
+.section-switch button{background:transparent;color:#775d58;border:1px solid transparent;border-radius:11px;min-height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:800 13px/1.25 var(--bloom-ui);padding:8px 19px;white-space:nowrap;transition:background .16s,color .16s}
+.section-switch button.active{background:#fffaf1;border-color:#e8d5cd;color:#8e5264;box-shadow:0 2px 5px #82545110}
+.section-switch button:hover:not(.active){background:#f2deda;color:#804655}
+.section-switch button:focus-visible{outline:2px solid #a56c7c;outline-offset:2px}
+.section-switch-nested{margin:-7px 0 16px;padding-left:5px}
+.section-switch-nested .section-switch{padding:0;gap:4px;border:none;border-bottom:1px solid #dfc9c0;background:none;border-radius:0}
+.section-switch-nested .section-switch button{padding:7px 15px 9px;min-height:36px;border:0;border-bottom:2px solid transparent;border-radius:7px 7px 0 0;box-shadow:none;font-size:12px}
+.section-switch-nested .section-switch button.active{background:#fceee8;color:#8e5264;border-bottom-color:#b37a86}
+@media(min-width:1120px){
+  .app-shell .nav-links{display:flex;position:static;flex-direction:row;align-items:center;gap:3px;box-shadow:none;background:none;border:0;padding:0}
+  .app-shell .nav-links button{width:auto;text-align:center;font-size:12px;padding:10px 12px}
+  .app-shell .mobile-menu{display:none}
+}
+@media(max-width:600px){
+  .section-switch-wrap{margin-bottom:13px}
+  .section-switch{width:100%;gap:2px;padding:4px}
+  .section-switch button{flex:1;min-width:0;padding:8px 6px;font-size:12px;white-space:normal;min-height:40px}
+  .section-switch-nested{padding-left:0;margin-top:-6px}
+  .section-switch-nested .section-switch{width:auto;max-width:100%}
+  .section-switch-nested .section-switch button{flex:auto;padding:7px 10px;font-size:11.5px}
+}
+
+/* A single transparent gouache illustration, not an image inside a tile. */
+.app-shell .lj-wellness-hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);
+  grid-template-areas:"copy art" "controls art";
+  align-items:center;
+  column-gap:clamp(12px,3vw,40px);
+  row-gap:18px;
+  padding:clamp(23px,3vw,40px);
+  background:linear-gradient(115deg,#e6ecda 0%,#fcf5e8 64%,#faeae1 100%);
+  border-color:#c8cbb9;
+}
+.lj-wellness-copy{grid-area:copy;align-self:end;min-width:0}
+.app-shell .lj-wellness-painted{
+  grid-area:art;
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  object-fit:contain;
+  align-self:center;
+  justify-self:end;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  filter:none;
+}
+.app-shell .lj-wellness-hero .lj-wellness-controls{grid-area:controls;align-self:start;flex-direction:row;flex-wrap:wrap;width:auto;max-width:100%;align-items:center}
+.lj-wellness-hero .lj-wellness-controls .lj-secondary{white-space:normal}
+@media(max-width:720px){
+  .app-shell .lj-wellness-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "art" "controls";gap:14px;padding:20px}
+  .app-shell .lj-wellness-painted{max-width:100%;max-height:310px;justify-self:center}
+  .app-shell .lj-wellness-hero .lj-wellness-controls{justify-content:flex-start}
+}
+@media(max-width:480px){
+  .app-shell .lj-wellness-hero .lj-wellness-controls{flex-direction:column;align-items:stretch}
+}

@@ -8,4 +8,5 @@ import './editorial-composition.css';
 import './art-direction-2026.css';
 import './pastel-artwork.css';
 import './wellness-art-v3.css';
+import './bloom-navigation.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);

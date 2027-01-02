@@ -116,7 +116,7 @@ test('wellness hero and little rituals ribbon are Home-only; finance and Google 
  await expect(page.locator('.studio-tile--butter svg.studio-vector-calendar')).toBeVisible();
  await expect(page.locator('.studio-strip-grid .studio-tile img')).toHaveCount(0);
  expect(await page.locator('.studio-strip').evaluate(el=>getComputedStyle(el,'::after').backgroundImage)).toContain('watercolor-cloud-pink.webp');
- await page.locator('.nav-links').getByRole('button',{name:'Calendar'}).click();
+ await page.getByRole('tablist',{name:'My day views'}).getByRole('tab',{name:'Calendar',exact:true}).click();
  await expect(page.locator('.app-shell')).toHaveAttribute('data-section','calendar');
  await expect(page.locator('.hero.editorial-cover')).toHaveCount(0);
  await expect(page.locator('.studio-ribbon--rose')).toHaveCount(0);
@@ -516,4 +516,36 @@ test('intention micro-system logs actual days, fills the illustrated jar and per
  await expect(page.getByRole('img',{name:'Weekly micro-system jelly 0 percent, 0 actual check-ins'})).toBeVisible();
  await page.getByRole('button',{name:'Close detail'}).click();
  await expect(career.locator('.il-packet')).toHaveAttribute('data-progress','0');
+});
+
+test('grouped navigation preserves subpages, old deep links and reloads',async({page})=>{
+ await page.goto('/my-wellness/',{waitUntil:'domcontentloaded'});
+ const main=page.getByRole('navigation',{name:'Main navigation'});
+ await expect(main.getByRole('button')).toHaveCount(6);
+ const day=page.getByRole('tablist',{name:'My day views'});
+ await day.getByRole('tab',{name:'My 2027 goals'}).click();
+ await expect(page.locator('.il-page')).toBeVisible();
+ await page.getByRole('tablist',{name:'2027 goals views'}).getByRole('tab',{name:'Micro systems 2027'}).click();
+ await expect(page.locator('.ms-page')).toBeVisible();
+ await expect(day.getByRole('tab',{name:'My 2027 goals'})).toHaveAttribute('aria-selected','true');
+ await page.reload();
+ await expect(page.locator('.ms-page')).toBeVisible();
+ await day.getByRole('tab',{name:'Calendar'}).click();
+ await expect(page.locator('#little-calendar')).toBeVisible();
+ await expect(page.locator('.calendar-page')).toBeVisible();
+ await main.getByRole('button',{name:'Wellness log',exact:true}).click();
+ await expect(page.locator('.lj-wellness')).toBeVisible();
+ const art=page.locator('img.lj-wellness-painted');
+ await expect(art).toBeVisible();
+ await expect.poll(()=>art.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+ await page.getByRole('tablist',{name:'Wellness log views'}).getByRole('tab',{name:'Body Recomp'}).click();
+ await expect(page.locator('.recomp-garden')).toBeVisible();
+ await expect(main.getByRole('button',{name:'Wellness log',exact:true})).toHaveAttribute('aria-current','page');
+ await page.reload();
+ await expect(page.locator('.recomp-garden')).toBeVisible();
+ await main.getByRole('button',{name:'My space',exact:true}).click();
+ await page.getByRole('tablist',{name:'My space views'}).getByRole('tab',{name:'Ritual studio'}).click();
+ await expect(page.locator('.studio-grid')).toBeVisible();
+ await page.goBack();
+ await expect(page.locator('.settings-grid')).toBeVisible();
 });
